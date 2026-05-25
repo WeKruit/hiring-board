@@ -61,11 +61,26 @@
   /* Landing */
   #landing { display: none; }
   #landing.show { display: block; }
+  .payout-banner {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    background: linear-gradient(135deg, #1e6b34 0%, #2a8c4a 100%);
+    color: #fff; border-radius: 12px;
+    padding: 22px 26px; margin-bottom: 18px;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+  .payout-banner .payout-amount {
+    font-size: 36px; font-weight: 700; letter-spacing: -0.02em;
+    line-height: 1; white-space: nowrap;
+  }
+  .payout-banner .payout-copy { font-size: 13.5px; line-height: 1.5; color: #e6f4ea; flex: 1; min-width: 240px; }
+  .payout-banner .payout-copy strong { color: #fff; font-size: 14.5px; display: block; margin-bottom: 4px; }
   .landing-msg {
     background: #fff8e8; border: 1px solid #ecd9a3; border-radius: 10px;
     padding: 16px 20px; margin-bottom: 22px; color: #5a4a1a; font-size: 13.5px;
   }
   .landing-msg strong { color: #2a2a26; }
+  .landing-msg ol { color: #2a2a26; }
+  .landing-msg ol em { color: #5a4a1a; font-style: normal; background:#fbe6a1; padding:0 4px; border-radius:3px; }
   .role-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 12px;
@@ -140,6 +155,12 @@
   }
   .checklist-banner strong { color: #fff; }
   .checklist-banner .small { color: #b8c2dc; font-size: 12px; margin-top: 6px; display: block; }
+  .checklist-banner .payout-chip {
+    display: inline-block; margin-top: 10px;
+    background: #2a8c4a; color: #fff;
+    padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+  }
 
   /* Checklist section */
   .checklist-section {
@@ -266,8 +287,8 @@
 <body>
 
 <header class="page">
-  <h1>Hiring Board — 8 Open Roles</h1>
-  <p>Click a role to open its JD and checklist. Each role has its own URL — share, deep-link, or open in separate tabs.</p>
+  <h1>WeKruit Recruiter Job Board · 8 Open Roles</h1>
+  <p><strong style="color:#1e6b34;">$10K+ placement fee per hire.</strong> Open a role, review the JD, send candidates back with the checklist filled in.</p>
 </header>
 
 <nav class="tabs" id="tabs">
@@ -284,8 +305,22 @@
 <main>
 
 <div id="landing">
+  <div class="payout-banner">
+    <div class="payout-amount">$10,000+</div>
+    <div class="payout-copy">
+      <strong>Placement fee per successful hire.</strong>
+      Paid out once the candidate signs and starts. Higher payouts on senior / hard-to-fill roles — ask if you have a strong submit.
+    </div>
+  </div>
   <div class="landing-msg">
-    <strong>For recruiters:</strong> please open each role, fill in the candidate fields, tick every checklist item the candidate satisfies, then return the completed checklist with the candidate submission. Your progress is saved in your browser automatically.
+    <strong>How this works — for the recruiters we partner with:</strong>
+    <ol style="margin:8px 0 0; padding-left:18px;">
+      <li>Open any role below — each has its own URL you can bookmark or share with your team.</li>
+      <li>Read the JD on top. The checklist underneath is what makes a candidate a real fit.</li>
+      <li>For every candidate, fill in the candidate fields and tick every box that applies.</li>
+      <li>Hit <em>Copy submission</em>, paste it into your reply, attach the resume — done.</li>
+    </ol>
+    <span style="display:block; margin-top:8px; color:#6a6a64; font-size:12.5px;">Your progress is saved locally in your browser, so you can come back to a partly-filled checklist later.</span>
   </div>
   <div class="role-grid">
     <a href="#/role-1"><div class="num">Role 1 · Co. A</div><div class="ttl">Research Scientist (Post-Training)</div><div class="meta">SF · In-person · ML Research</div></a>
@@ -338,6 +373,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
@@ -439,6 +475,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
@@ -544,6 +581,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
@@ -640,6 +678,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
@@ -735,6 +774,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
@@ -830,6 +870,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
@@ -923,6 +964,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
@@ -1011,6 +1053,7 @@
   <div class="checklist-banner">
     <strong>Recruiters: please return this checklist with each candidate.</strong>
     <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
+    <span class="payout-chip">$10K+ placement fee on successful hire</span>
   </div>
 
   <div class="checklist-section">
