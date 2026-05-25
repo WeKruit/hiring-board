@@ -61,19 +61,14 @@
   /* Landing */
   #landing { display: none; }
   #landing.show { display: block; }
-  .payout-banner {
-    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
-    background: linear-gradient(135deg, #1e6b34 0%, #2a8c4a 100%);
-    color: #fff; border-radius: 12px;
-    padding: 22px 26px; margin-bottom: 18px;
-    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  .payout-strip {
+    background: #1e6b34; color: #fff;
+    border-radius: 8px;
+    padding: 10px 16px; margin-bottom: 14px;
+    font-size: 13.5px; line-height: 1.4;
   }
-  .payout-banner .payout-amount {
-    font-size: 36px; font-weight: 700; letter-spacing: -0.02em;
-    line-height: 1; white-space: nowrap;
-  }
-  .payout-banner .payout-copy { font-size: 13.5px; line-height: 1.5; color: #e6f4ea; flex: 1; min-width: 240px; }
-  .payout-banner .payout-copy strong { color: #fff; font-size: 14.5px; display: block; margin-bottom: 4px; }
+  .payout-strip strong { color: #fff; font-weight: 700; }
+  .payout-strip .dim { color: #cfe6d7; }
   .landing-msg {
     background: #fff8e8; border: 1px solid #ecd9a3; border-radius: 10px;
     padding: 16px 20px; margin-bottom: 22px; color: #5a4a1a; font-size: 13.5px;
@@ -305,12 +300,8 @@
 <main>
 
 <div id="landing">
-  <div class="payout-banner">
-    <div class="payout-amount">$10,000+</div>
-    <div class="payout-copy">
-      <strong>Placement fee per successful hire.</strong>
-      Paid out once the candidate signs and starts. Higher payouts on senior / hard-to-fill roles — ask if you have a strong submit.
-    </div>
+  <div class="payout-strip">
+    <strong>$10K+ placement fee per hire</strong> <span class="dim">· paid on candidate signing &amp; start · higher payouts on senior roles</span>
   </div>
   <div class="landing-msg">
     <strong>How this works — for the recruiters we partner with:</strong>
