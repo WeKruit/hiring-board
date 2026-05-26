@@ -21,14 +21,48 @@
     border-bottom: 1px solid #e6e6e2;
     padding: 18px 28px 14px;
     position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
   }
-  header.page h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
-  header.page p { margin: 0; color: #6a6a64; font-size: 12.5px; }
-  header.page p strong { color: #1e6b34; font-weight: 700; }
+  header.page .titleblock h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  header.page .titleblock p { margin: 0; color: #6a6a64; font-size: 12.5px; }
+  header.page .titleblock p strong { color: #1e6b34; font-weight: 700; }
+  header.page .authblock { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 12px; }
+  header.page .authblock .auth-email { color: #4a4a44; font-weight: 500; }
+  header.page .authblock .auth-admin { color: #1e6b34; font-weight: 600; }
+  header.page .authblock button.auth-btn {
+    appearance: none; border: 1px solid #d6d6cf; background: #fff;
+    padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    color: #2a2a26; font-family: inherit; font-weight: 500;
+  }
+  header.page .authblock button.auth-btn:hover { background: #f0efea; }
 
   main { padding: 24px 28px 80px; max-width: 920px; margin: 0 auto; }
   .state { text-align: center; color: #6a6a64; padding: 60px 20px; font-size: 14px; }
   .state.error { color: #8a1d1d; }
+
+  .auth-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(20, 20, 18, 0.45);
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+  }
+  .auth-modal {
+    background: #fff; border-radius: 12px; padding: 24px 28px; max-width: 380px; width: 90%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.18);
+  }
+  .auth-modal h2 { margin: 0 0 6px; font-size: 16px; }
+  .auth-modal p { margin: 0 0 14px; color: #6a6a64; font-size: 13px; }
+  .auth-modal input[type=email] {
+    appearance: none; border: 1px solid #d6d6cf; border-radius: 6px;
+    padding: 9px 12px; font-size: 13.5px; background: #fff;
+    font-family: inherit; color: #1a1a1a; width: 100%;
+    margin-bottom: 12px;
+  }
+  .auth-modal input[type=email]:focus {
+    outline: none; border-color: #2a5fb8; box-shadow: 0 0 0 2px rgba(42,95,184,.15);
+  }
+  .auth-modal .actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .auth-modal .msg { font-size: 12.5px; margin-bottom: 10px; }
+  .auth-modal .msg.err { color: #8a1d1d; }
+  .auth-modal .msg.ok { color: #1e6b34; }
 
   .payout-strip {
     background: #1e6b34; color: #fff;
@@ -225,91 +259,289 @@
 <body>
 
 <header class="page">
-  <h1>WeKruit Recruiter Job Board</h1>
-  <p>
-    <strong>$10K+ placement fee per hire.</strong> Open a role, review the JD, send candidates back with the checklist filled in.
-  </p>
+  <div class="titleblock">
+    <h1>WeKruit Recruiter Job Board</h1>
+    <p>
+      <strong>$10K+ placement fee per hire.</strong> Open a role, review the JD, send candidates back with the checklist filled in.
+    </p>
+  </div>
+  <div class="authblock" id="auth-block">
+    <!-- populated by renderAuth() -->
+  </div>
 </header>
 
 <main id="main">
   <div class="state">Loading open roles…</div>
 </main>
 
+<div id="auth-modal-slot"></div>
+
 <footer>
   Recruiter submissions land directly with the WeKruit team. <a href="mailto:admin1@wekruit.com">Questions?</a>
 </footer>
 
-<script>
-const API_BASE = "https://us-central1-wekruit-5f89b.cloudfunctions.net";
-const LIST_URL = API_BASE + "/paCollabJobsList";
-const SUBMIT_URL = API_BASE + "/paRecruiterSubmission";
-const STORAGE_PREFIX = "wkrb-v1:";
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js"
+import {
+  getAuth,
+  sendSignInLinkToEmail,
+  isSignInWithEmailLink,
+  signInWithEmailLink,
+  onAuthStateChanged,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js"
 
-let JOBS = null;
-let FETCH_ERROR = null;
+// Firebase project: wekruit-5f89b (same project as wekruit-pa dashboard).
+// Public web API key is safe to ship — Firebase Auth/Firestore are gated
+// server-side by rules + custom checks (CF gates real-name reveal by email
+// claim ending in @wekruit.com).
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCoAAGLn4dYvp5vUb3aAHv4tTbMnNMN8Is",
+  authDomain: "wekruit-5f89b.firebaseapp.com",
+  projectId: "wekruit-5f89b",
+  storageBucket: "wekruit-5f89b.firebasestorage.app",
+  messagingSenderId: "876479962995",
+  appId: "1:876479962995:web:4e7515f247017f9c34ef06",
+}
+const ALLOWED_EMAIL_SUFFIX = "@wekruit.com"
+
+const firebaseApp = initializeApp(FIREBASE_CONFIG)
+const auth = getAuth(firebaseApp)
+
+const API_BASE = "https://us-central1-wekruit-5f89b.cloudfunctions.net"
+const LIST_URL = API_BASE + "/paCollabJobsList"
+const SUBMIT_URL = API_BASE + "/paRecruiterSubmission"
+const STORAGE_PREFIX = "wkrb-v1:"
+const EMAIL_FOR_SIGNIN_KEY = "wkrb-signin-email"
+
+// Auth state lives here. user === null when signed out.
+let CURRENT_USER = null
+let JOBS = null
+let FETCH_ERROR = null
+let AUTH_MODAL_STATE = { open: false, msg: null, msgKind: null, busy: false, prefill: "" }
+
+function isAdmin(user) {
+  return !!user && typeof user.email === "string" &&
+    user.email.toLowerCase().endsWith(ALLOWED_EMAIL_SUFFIX)
+}
 
 function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[c]);
+  })[c])
 }
 
 // Minimal Markdown — `-` bullet lists, blank-line paragraphs, **bold**, *em*, `code`.
 function mdInline(text) {
-  let s = escapeHtml(text);
-  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-  return s;
+  let s = escapeHtml(text)
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>")
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>")
+  return s
 }
 function mdBlock(text) {
-  const lines = String(text || "").split("\n");
-  let html = "", listOpen = false;
+  const lines = String(text || "").split("\n")
+  let html = "", listOpen = false
   for (const raw of lines) {
-    const l = raw.trim();
+    const l = raw.trim()
     if (l.startsWith("- ")) {
-      if (!listOpen) { html += "<ul>"; listOpen = true; }
-      html += "<li>" + mdInline(l.slice(2)) + "</li>";
+      if (!listOpen) { html += "<ul>"; listOpen = true }
+      html += "<li>" + mdInline(l.slice(2)) + "</li>"
     } else if (l === "") {
-      if (listOpen) { html += "</ul>"; listOpen = false; }
+      if (listOpen) { html += "</ul>"; listOpen = false }
     } else {
-      if (listOpen) { html += "</ul>"; listOpen = false; }
-      html += "<p>" + mdInline(l) + "</p>";
+      if (listOpen) { html += "</ul>"; listOpen = false }
+      html += "<p>" + mdInline(l) + "</p>"
     }
   }
-  if (listOpen) html += "</ul>";
-  return html;
+  if (listOpen) html += "</ul>"
+  return html
 }
 
 function loadFormState(jobId) {
   try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + jobId);
-    return raw ? JSON.parse(raw) : {};
-  } catch (e) { return {}; }
+    const raw = localStorage.getItem(STORAGE_PREFIX + jobId)
+    return raw ? JSON.parse(raw) : {}
+  } catch (e) { return {} }
 }
 function saveFormState(jobId, state) {
-  try { localStorage.setItem(STORAGE_PREFIX + jobId, JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem(STORAGE_PREFIX + jobId, JSON.stringify(state)) } catch (e) {}
 }
 function clearFormState(jobId) {
-  try { localStorage.removeItem(STORAGE_PREFIX + jobId); } catch (e) {}
+  try { localStorage.removeItem(STORAGE_PREFIX + jobId) } catch (e) {}
+}
+
+// Strip the leading "Co. X · " prefix from a backend label string. We use this
+// as defense-in-depth so the anonymized "Co. A · Real Name" label shows only
+// "Co. A · " to anon viewers, even if the backend slips and includes the real
+// name in the public response.
+function sanitizeCompanyLabel(label, isAdminViewer) {
+  if (isAdminViewer) return label || ""
+  const s = String(label || "")
+  // If the backend already wrote "Co. A" or "Co. A · …", drop everything
+  // after the "·" and keep the anonymized code.
+  const m = s.match(/^(Co\.\s*[A-Z0-9]+)(?:\s*·.*)?$/i)
+  if (m) return m[1]
+  // Defensive fallback: if we can't recognize the pattern, hide entirely.
+  return "Co. ?"
+}
+
+async function authedFetch(url, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {})
+  if (CURRENT_USER) {
+    try {
+      const idToken = await CURRENT_USER.getIdToken()
+      headers["Authorization"] = "Bearer " + idToken
+    } catch (e) {
+      // fall through unauthed
+    }
+  }
+  return fetch(url, Object.assign({}, opts, { headers }))
 }
 
 async function fetchJobs() {
+  JOBS = null
+  FETCH_ERROR = null
+  render()
   try {
-    const res = await fetch(LIST_URL);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const body = await res.json();
-    if (!body.ok || !body.jobs) throw new Error(body.reason || "unknown");
-    JOBS = body.jobs;
-    render();
+    const res = await authedFetch(LIST_URL)
+    if (!res.ok) throw new Error("HTTP " + res.status)
+    const body = await res.json()
+    if (!body.ok || !body.jobs) throw new Error(body.reason || "unknown")
+    JOBS = body.jobs
+    render()
   } catch (e) {
-    FETCH_ERROR = e.message || String(e);
-    render();
+    FETCH_ERROR = e.message || String(e)
+    render()
+  }
+}
+
+function renderAuth() {
+  const slot = document.getElementById("auth-block")
+  if (!slot) return
+  if (CURRENT_USER) {
+    const admin = isAdmin(CURRENT_USER)
+    slot.innerHTML = `
+      <div class="${admin ? 'auth-admin' : 'auth-email'}">
+        ${admin ? '★ WeKruit' : 'Signed in'} · ${escapeHtml(CURRENT_USER.email || '')}
+      </div>
+      <button type="button" class="auth-btn" id="auth-signout-btn">Sign out</button>
+    `
+    document.getElementById("auth-signout-btn").addEventListener("click", () => {
+      signOut(auth).catch(() => {})
+    })
+  } else {
+    slot.innerHTML = `<button type="button" class="auth-btn" id="auth-signin-btn">Sign in</button>`
+    document.getElementById("auth-signin-btn").addEventListener("click", () => {
+      AUTH_MODAL_STATE = { open: true, msg: null, msgKind: null, busy: false, prefill: localStorage.getItem(EMAIL_FOR_SIGNIN_KEY) || "" }
+      renderAuthModal()
+    })
+  }
+}
+
+function renderAuthModal() {
+  const slot = document.getElementById("auth-modal-slot")
+  if (!slot) return
+  if (!AUTH_MODAL_STATE.open) {
+    slot.innerHTML = ""
+    return
+  }
+  const { msg, msgKind, busy, prefill } = AUTH_MODAL_STATE
+  slot.innerHTML = `
+    <div class="auth-modal-backdrop" id="auth-modal-backdrop">
+      <div class="auth-modal" role="dialog" aria-labelledby="auth-modal-title">
+        <h2 id="auth-modal-title">Sign in</h2>
+        <p>Enter your email — we'll send you a sign-in link.</p>
+        ${msg ? `<div class="msg ${msgKind === 'err' ? 'err' : 'ok'}">${escapeHtml(msg)}</div>` : ""}
+        <form id="auth-modal-form">
+          <input type="email" name="email" placeholder="you@example.com" required autocomplete="email" value="${escapeHtml(prefill)}" ${busy ? "disabled" : ""}>
+          <div class="actions">
+            <button type="button" class="btn" id="auth-modal-cancel" ${busy ? "disabled" : ""}>Cancel</button>
+            <button type="submit" class="btn primary" id="auth-modal-submit" ${busy ? "disabled" : ""}>${busy ? "Sending…" : "Send link"}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `
+  document.getElementById("auth-modal-cancel").addEventListener("click", () => {
+    AUTH_MODAL_STATE = { open: false, msg: null, msgKind: null, busy: false, prefill: "" }
+    renderAuthModal()
+  })
+  document.getElementById("auth-modal-backdrop").addEventListener("click", (e) => {
+    if (e.target.id === "auth-modal-backdrop" && !AUTH_MODAL_STATE.busy) {
+      AUTH_MODAL_STATE = { open: false, msg: null, msgKind: null, busy: false, prefill: "" }
+      renderAuthModal()
+    }
+  })
+  document.getElementById("auth-modal-form").addEventListener("submit", async (e) => {
+    e.preventDefault()
+    const fd = new FormData(e.target)
+    const email = String(fd.get("email") || "").trim()
+    if (!email) return
+    AUTH_MODAL_STATE = { ...AUTH_MODAL_STATE, busy: true, msg: null, msgKind: null }
+    renderAuthModal()
+    try {
+      // Strip any existing #/role/... hash so the magic-link redirect lands on
+      // the landing page (the link itself carries the auth params on top of
+      // whatever URL we pass).
+      const cleanUrl = window.location.origin + window.location.pathname
+      await sendSignInLinkToEmail(auth, email, {
+        url: cleanUrl,
+        handleCodeInApp: true,
+      })
+      localStorage.setItem(EMAIL_FOR_SIGNIN_KEY, email)
+      AUTH_MODAL_STATE = {
+        open: true, busy: false, prefill: email,
+        msg: "Check your inbox for " + email + " and click the link to finish signing in. You can close this window.",
+        msgKind: "ok",
+      }
+      renderAuthModal()
+    } catch (err) {
+      AUTH_MODAL_STATE = {
+        ...AUTH_MODAL_STATE, busy: false,
+        msg: "Could not send link: " + (err.message || String(err)),
+        msgKind: "err",
+      }
+      renderAuthModal()
+    }
+  })
+}
+
+async function completeSignInIfLink() {
+  if (!isSignInWithEmailLink(auth, window.location.href)) return
+  let email = localStorage.getItem(EMAIL_FOR_SIGNIN_KEY)
+  if (!email) {
+    email = window.prompt("Confirm the email address you used to request the sign-in link:")
+    if (!email) return
+  }
+  try {
+    const cred = await signInWithEmailLink(auth, email, window.location.href)
+    localStorage.removeItem(EMAIL_FOR_SIGNIN_KEY)
+    if (!isAdmin(cred.user)) {
+      await signOut(auth).catch(() => {})
+      AUTH_MODAL_STATE = {
+        open: true, busy: false, prefill: email,
+        msg: "Only " + ALLOWED_EMAIL_SUFFIX + " emails are authorized. You've been signed out.",
+        msgKind: "err",
+      }
+      renderAuthModal()
+    }
+    // Clean the magic-link params out of the URL so refresh doesn't replay
+    // the sign-in flow.
+    history.replaceState(null, "", window.location.pathname + window.location.hash)
+  } catch (err) {
+    AUTH_MODAL_STATE = {
+      open: true, busy: false, prefill: email || "",
+      msg: "Sign-in failed: " + (err.message || String(err)),
+      msgKind: "err",
+    }
+    renderAuthModal()
   }
 }
 
 function renderLanding() {
-  const companyCount = new Set(JOBS.map(j => j.recruiterBoard.label.companyCode)).size;
+  const adminViewer = isAdmin(CURRENT_USER)
+  const companyCount = new Set(JOBS.map(j => j.recruiterBoard.label.companyCode)).size
   return `
     <div class="payout-strip">
       <strong>$10K+ placement fee per hire</strong>
@@ -326,48 +558,61 @@ function renderLanding() {
       <span class="small">In-progress state is saved in your browser. You can come back to a partly-filled checklist later.</span>
     </div>
     <div class="role-grid">
-      ${JOBS.map(j => `
-        <a href="#/role/${encodeURIComponent(j.jobId)}">
-          <div class="num">Co. ${escapeHtml(j.recruiterBoard.label.companyCode)} · sort ${j.recruiterBoard.sortOrder}</div>
-          <div class="ttl">${escapeHtml(j.title)}</div>
-          <div class="meta">${escapeHtml(j.recruiterBoard.label.company.replace(/^Co\.\s*[A-Z]\s*·\s*/, ""))} · ${escapeHtml(j.recruiterBoard.label.location)}</div>
-        </a>
-      `).join("")}
+      ${JOBS.map(j => {
+        // The backend returns jobId as either the real Firestore doc id
+        // (admin viewer) or the opaque publicId (anon). Use whatever it
+        // returned verbatim in the URL.
+        const safeJobId = encodeURIComponent(j.jobId)
+        // Company label: backend already strips the real name for anon, but
+        // strip again here as defense-in-depth.
+        const companyLabel = adminViewer
+          ? (j.recruiterBoard.label.company || "").replace(/^Co\.\s*[A-Z0-9]+\s*·\s*/, "")
+          : "" // anon: hide real name
+        const companyCode = j.recruiterBoard.label.companyCode || "?"
+        return `
+          <a href="#/role/${safeJobId}">
+            <div class="num">Co. ${escapeHtml(companyCode)} · sort ${j.recruiterBoard.sortOrder}</div>
+            <div class="ttl">${escapeHtml(j.title)}</div>
+            <div class="meta">${adminViewer && companyLabel ? escapeHtml(companyLabel) + " · " : ""}${escapeHtml(j.recruiterBoard.label.location)}</div>
+          </a>
+        `
+      }).join("")}
     </div>
     <p style="margin-top:24px; color:#8a8a82; font-size:12px;">
       ${JOBS.length} roles across ${companyCount} collab companies. State saved in your browser.
     </p>
-  `;
+  `
 }
 
 function renderRole(job) {
-  const state = loadFormState(job.jobId);
-  state.checklist = state.checklist || {};
+  const adminViewer = isAdmin(CURRENT_USER)
+  const state = loadFormState(job.jobId)
+  state.checklist = state.checklist || {}
   const pillsHtml = job.recruiterBoard.label.pills.map(p =>
     `<span class="pill ${p.tone ? escapeHtml(p.tone) : ''}">${escapeHtml(p.text)}</span>`
-  ).join("");
+  ).join("")
   const compBlock = job.compSummary
-    ? `<div class="comp"><strong>Comp:</strong> ${escapeHtml(job.compSummary)}</div>` : "";
+    ? `<div class="comp"><strong>Comp:</strong> ${escapeHtml(job.compSummary)}</div>` : ""
   const jdBlocksHtml = (job.jdBlocks || []).map(b => `
     <section class="block">
       <h3>${escapeHtml(b.heading)}</h3>
       ${mdBlock(b.body)}
     </section>
-  `).join("");
+  `).join("")
   const interviewBlock = job.recruiterBoard.interviewProcess
-    ? `<section class="block"><h3>Interview process</h3><p>${escapeHtml(job.recruiterBoard.interviewProcess)}</p></section>` : "";
+    ? `<section class="block"><h3>Interview process</h3><p>${escapeHtml(job.recruiterBoard.interviewProcess)}</p></section>` : ""
   const cultureBullets = job.recruiterBoard.culture.bullets
-    .map(b => `<li>${mdInline(b)}</li>`).join("");
+    .map(b => `<li>${mdInline(b)}</li>`).join("")
 
   const groupsHtml = job.recruiterBoard.checklist.groups.map(g => {
     const items = g.items.map(item => {
-      const checked = state.checklist[item.id] ? "checked" : "";
+      const checked = state.checklist[item.id] ? "checked" : ""
       return `<li><label>
         <input type="checkbox" data-cid="${escapeHtml(item.id)}" ${checked}>
         <span>${escapeHtml(item.text)}</span>
-      </label></li>`;
-    }).join("");
-    const checkedCount = g.items.filter(i => state.checklist[i.id]).length;
+      </label></li>`
+    }).join("")
+    const checkedCount = g.items.filter(i => state.checklist[i.id]).length
     return `
       <div class="group ${g.kind}">
         <h4>
@@ -376,13 +621,15 @@ function renderRole(job) {
         </h4>
         <ul>${items}</ul>
       </div>
-    `;
-  }).join("");
+    `
+  }).join("")
 
-  const totalItems = job.recruiterBoard.checklist.groups.reduce((s, g) => s + g.items.length, 0);
+  const totalItems = job.recruiterBoard.checklist.groups.reduce((s, g) => s + g.items.length, 0)
   const totalChecked = job.recruiterBoard.checklist.groups
     .flatMap(g => g.items)
-    .filter(i => state.checklist[i.id]).length;
+    .filter(i => state.checklist[i.id]).length
+
+  const companyLabel = sanitizeCompanyLabel(job.recruiterBoard.label.company, adminViewer)
 
   return `
     <a href="#/" class="back-link">← All roles</a>
@@ -391,7 +638,7 @@ function renderRole(job) {
       <div>
         <h2>${escapeHtml(job.title)}</h2>
         <div class="meta">
-          <span>${escapeHtml(job.recruiterBoard.label.company)}</span>
+          <span>${escapeHtml(companyLabel)}</span>
           <span>${escapeHtml(job.recruiterBoard.label.location)}</span>
           <span>${pillsHtml}</span>
         </div>
@@ -450,33 +697,33 @@ function renderRole(job) {
         <div class="progress"><strong id="progress-checked">${totalChecked}</strong> of ${totalItems} boxes checked</div>
       </div>
     </form>
-  `;
+  `
 }
 
 function wireRolePage(job) {
-  const form = document.getElementById("submission-form");
-  if (!form) return;
+  const form = document.getElementById("submission-form")
+  if (!form) return
 
   form.addEventListener("input", () => {
-    const state = readForm(form);
-    saveFormState(job.jobId, state);
-    updateCounts(form, job);
-  });
+    const state = readForm(form)
+    saveFormState(job.jobId, state)
+    updateCounts(form, job)
+  })
 
   form.querySelector('[data-act="reset"]').addEventListener("click", () => {
-    if (!confirm("Clear this role's checklist + candidate fields?")) return;
-    clearFormState(job.jobId);
-    render();
-  });
+    if (!confirm("Clear this role's checklist + candidate fields?")) return
+    clearFormState(job.jobId)
+    render()
+  })
 
   form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const state = readForm(form);
-    const errSlot = document.getElementById("submit-error-slot");
-    errSlot.innerHTML = "";
-    const submitBtn = form.querySelector('button[type="submit"]');
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting…";
+    e.preventDefault()
+    const state = readForm(form)
+    const errSlot = document.getElementById("submit-error-slot")
+    errSlot.innerHTML = ""
+    const submitBtn = form.querySelector('button[type="submit"]')
+    submitBtn.disabled = true
+    submitBtn.textContent = "Submitting…"
 
     const payload = {
       jobId: job.jobId,
@@ -493,24 +740,24 @@ function wireRolePage(job) {
         notes: (state.candidateNotes || "").trim() || undefined,
       },
       checklist: state.checklist || {},
-    };
+    }
 
     try {
-      const res = await fetch(SUBMIT_URL, {
+      const res = await authedFetch(SUBMIT_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-      });
-      const body = await res.json().catch(() => ({}));
+      })
+      const body = await res.json().catch(() => ({}))
       if (!res.ok || !body.ok) {
-        errSlot.innerHTML = `<div class="error-msg">Submission failed: ${escapeHtml(body.reason || ("HTTP " + res.status))}</div>`;
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit candidate";
-        return;
+        errSlot.innerHTML = `<div class="error-msg">Submission failed: ${escapeHtml(body.reason || ("HTTP " + res.status))}</div>`
+        submitBtn.disabled = false
+        submitBtn.textContent = "Submit candidate"
+        return
       }
-      clearFormState(job.jobId);
-      const score = body.score;
-      const slot = document.getElementById("result-slot");
+      clearFormState(job.jobId)
+      const score = body.score
+      const slot = document.getElementById("result-slot")
       slot.innerHTML = `
         <div class="success">
           <strong>Candidate submitted.</strong> We'll review and circle back within ~5 business days.
@@ -521,73 +768,102 @@ function wireRolePage(job) {
             <button class="btn" id="another-btn">Submit another for this role</button>
             <a href="#/" class="btn">Back to all roles</a>
           </div>
-        </div>`;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      document.getElementById("another-btn").addEventListener("click", () => render());
-      form.style.display = "none";
+        </div>`
+      window.scrollTo({ top: 0, behavior: "smooth" })
+      document.getElementById("another-btn").addEventListener("click", () => render())
+      form.style.display = "none"
     } catch (err) {
-      errSlot.innerHTML = `<div class="error-msg">Network error: ${escapeHtml(err.message || String(err))}</div>`;
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Submit candidate";
+      errSlot.innerHTML = `<div class="error-msg">Network error: ${escapeHtml(err.message || String(err))}</div>`
+      submitBtn.disabled = false
+      submitBtn.textContent = "Submit candidate"
     }
-  });
+  })
 }
 
 function readForm(form) {
-  const fd = new FormData(form);
-  const out = {};
-  for (const [k, v] of fd.entries()) out[k] = v;
-  const checklist = {};
+  const fd = new FormData(form)
+  const out = {}
+  for (const [k, v] of fd.entries()) out[k] = v
+  const checklist = {}
   form.querySelectorAll('input[type=checkbox][data-cid]').forEach(cb => {
-    checklist[cb.dataset.cid] = cb.checked;
-  });
-  out.checklist = checklist;
-  return out;
+    checklist[cb.dataset.cid] = cb.checked
+  })
+  out.checklist = checklist
+  return out
 }
 
 function updateCounts(form, job) {
-  let totalChecked = 0;
+  let totalChecked = 0
   job.recruiterBoard.checklist.groups.forEach(g => {
     const checked = g.items.filter(i =>
       form.querySelector(`input[data-cid="${CSS.escape(i.id)}"]`)?.checked
-    ).length;
-    const counter = form.querySelector(`[data-count="${g.kind}"]`);
-    if (counter) counter.textContent = `${checked} / ${g.items.length}`;
-    totalChecked += checked;
-  });
-  const tot = document.getElementById("progress-checked");
-  if (tot) tot.textContent = String(totalChecked);
+    ).length
+    const counter = form.querySelector(`[data-count="${g.kind}"]`)
+    if (counter) counter.textContent = `${checked} / ${g.items.length}`
+    totalChecked += checked
+  })
+  const tot = document.getElementById("progress-checked")
+  if (tot) tot.textContent = String(totalChecked)
 }
 
 function render() {
-  const main = document.getElementById("main");
+  renderAuth()
+  renderAuthModal()
+  const main = document.getElementById("main")
   if (FETCH_ERROR) {
-    main.innerHTML = `<div class="state error">Could not load roles: ${escapeHtml(FETCH_ERROR)}<br><small>API: <code>${escapeHtml(LIST_URL)}</code></small></div>`;
-    return;
+    main.innerHTML = `<div class="state error">Could not load roles: ${escapeHtml(FETCH_ERROR)}<br><small>API: <code>${escapeHtml(LIST_URL)}</code></small></div>`
+    return
   }
   if (!JOBS) {
-    main.innerHTML = `<div class="state">Loading open roles…</div>`;
-    return;
+    main.innerHTML = `<div class="state">Loading open roles…</div>`
+    return
   }
-  const hash = window.location.hash || "";
-  const m = hash.match(/^#\/role\/(.+)$/);
+  const hash = window.location.hash || ""
+  const m = hash.match(/^#\/role\/(.+)$/)
   if (m) {
-    const jobId = decodeURIComponent(m[1]);
-    const job = JOBS.find(j => j.jobId === jobId);
+    const jobId = decodeURIComponent(m[1])
+    const job = JOBS.find(j => j.jobId === jobId)
     if (!job) {
-      main.innerHTML = `<a href="#/" class="back-link">← All roles</a><div class="state error">Role <code>${escapeHtml(jobId)}</code> not active.</div>`;
-      return;
+      main.innerHTML = `<a href="#/" class="back-link">← All roles</a><div class="state error">Role <code>${escapeHtml(jobId)}</code> not active.</div>`
+      return
     }
-    main.innerHTML = renderRole(job);
-    wireRolePage(job);
+    main.innerHTML = renderRole(job)
+    wireRolePage(job)
   } else {
-    main.innerHTML = renderLanding();
+    main.innerHTML = renderLanding()
   }
-  window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 })
 }
 
-window.addEventListener("hashchange", render);
-fetchJobs();
+window.addEventListener("hashchange", render)
+
+// Auth state listener: refetch jobs (and rerender) every time auth flips so
+// URLs and visible company names swap between real and opaque automatically.
+onAuthStateChanged(auth, async (user) => {
+  CURRENT_USER = user
+  if (user && !isAdmin(user)) {
+    // Non-admin signed in (e.g., they clicked a magic link with a non-allowed
+    // email). Sign them out immediately and surface a clear error.
+    await signOut(auth).catch(() => {})
+    AUTH_MODAL_STATE = {
+      open: true, busy: false, prefill: user.email || "",
+      msg: "Only " + ALLOWED_EMAIL_SUFFIX + " emails are authorized. You've been signed out.",
+      msgKind: "err",
+    }
+    renderAuthModal()
+    return
+  }
+  // Drop any stale role-page hash that may reference a different id space
+  // (real slug vs opaque uuid). Going back to landing is the safe move and
+  // matches user expectation that signing out hides admin URLs.
+  if (window.location.hash && window.location.hash.startsWith("#/role/")) {
+    history.replaceState(null, "", window.location.pathname)
+  }
+  await fetchJobs()
+})
+
+// On page load, check if this is a magic-link completion redirect.
+completeSignInIfLink()
 </script>
 
 </body>
