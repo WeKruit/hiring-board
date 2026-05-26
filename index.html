@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Hiring Board — Open Roles</title>
+<title>WeKruit Recruiter Job Board</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root { color-scheme: light; }
@@ -22,45 +22,14 @@
     padding: 18px 28px 14px;
     position: sticky; top: 0; z-index: 10;
   }
-  header.page h1 {
-    margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em;
-  }
+  header.page h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
   header.page p { margin: 0; color: #6a6a64; font-size: 12.5px; }
-  nav.tabs {
-    display: flex; flex-wrap: wrap; gap: 4px;
-    padding: 10px 20px 0;
-    background: #ffffff;
-    border-bottom: 1px solid #e6e6e2;
-    position: sticky; top: 64px; z-index: 9;
-  }
-  nav.tabs a {
-    appearance: none; border: 1px solid transparent;
-    border-bottom: none;
-    background: transparent;
-    padding: 9px 14px;
-    border-radius: 8px 8px 0 0;
-    font-size: 13px; font-weight: 500; color: #4a4a44;
-    cursor: pointer;
-    white-space: nowrap;
-    text-decoration: none;
-    transition: background .15s, color .15s, border-color .15s;
-  }
-  nav.tabs a:hover { background: #f0efea; color: #1a1a1a; }
-  nav.tabs a.active {
-    background: #f7f7f5;
-    color: #1a1a1a;
-    border-color: #e6e6e2;
-    font-weight: 600;
-    position: relative;
-  }
-  nav.tabs a.active::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #f7f7f5;
-  }
-  main { padding: 24px 28px 80px; max-width: 920px; margin: 0 auto; }
+  header.page p strong { color: #1e6b34; font-weight: 700; }
 
-  /* Landing */
-  #landing { display: none; }
-  #landing.show { display: block; }
+  main { padding: 24px 28px 80px; max-width: 920px; margin: 0 auto; }
+  .state { text-align: center; color: #6a6a64; padding: 60px 20px; font-size: 14px; }
+  .state.error { color: #8a1d1d; }
+
   .payout-strip {
     background: #1e6b34; color: #fff;
     border-radius: 8px;
@@ -69,15 +38,18 @@
   }
   .payout-strip strong { color: #fff; font-weight: 700; }
   .payout-strip .dim { color: #cfe6d7; }
+
   .landing-msg {
     background: #fff8e8; border: 1px solid #ecd9a3; border-radius: 10px;
     padding: 16px 20px; margin-bottom: 22px; color: #5a4a1a; font-size: 13.5px;
   }
   .landing-msg strong { color: #2a2a26; }
-  .landing-msg ol { color: #2a2a26; }
-  .landing-msg ol em { color: #5a4a1a; font-style: normal; background:#fbe6a1; padding:0 4px; border-radius:3px; }
+  .landing-msg ol { margin: 8px 0 0; padding-left: 18px; color: #2a2a26; }
+  .landing-msg .small { display: block; margin-top: 8px; color: #6a6a64; font-size: 12.5px; }
+
   .role-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 12px;
   }
   .role-grid a {
@@ -87,13 +59,18 @@
     transition: border-color .15s, background .15s;
   }
   .role-grid a:hover { background: #fafaf6; border-color: #c8c8c0; }
-  .role-grid a .num { font-size: 11px; color: #8a8a82; text-transform: uppercase; letter-spacing: 0.04em; }
-  .role-grid a .ttl { font-size: 14px; font-weight: 600; margin: 2px 0; }
-  .role-grid a .meta { font-size: 12px; color: #6a6a64; }
+  .role-grid .num { font-size: 11px; color: #8a8a82; text-transform: uppercase; letter-spacing: 0.04em; }
+  .role-grid .ttl { font-size: 14px; font-weight: 600; margin: 2px 0; }
+  .role-grid .meta { font-size: 12px; color: #6a6a64; }
 
-  /* Role view */
-  .role { display: none; }
-  .role.active { display: block; }
+  .back-link {
+    display: inline-block; font-size: 12.5px; color: #4a4a44;
+    text-decoration: none; margin-bottom: 14px;
+    padding: 4px 10px; border: 1px solid #d6d6cf; border-radius: 6px;
+    background: #fff;
+  }
+  .back-link:hover { background: #f0efea; }
+
   .role-header {
     display: flex; flex-wrap: wrap; gap: 16px; align-items: baseline;
     border-bottom: 1px solid #e6e6e2; padding-bottom: 14px; margin-bottom: 18px;
@@ -101,28 +78,28 @@
   .role-header h2 { margin: 0; font-size: 22px; letter-spacing: -0.015em; }
   .role-header .meta { color: #6a6a64; font-size: 13px; }
   .role-header .meta span + span::before { content: "·"; margin: 0 8px; color: #b8b8b0; }
-  .back-link {
-    display: inline-block; font-size: 12.5px; color: #4a4a44; text-decoration: none;
-    margin-bottom: 14px; padding: 4px 10px; border: 1px solid #d6d6cf; border-radius: 6px;
-    background: #fff;
-  }
-  .back-link:hover { background: #f0efea; }
 
-  /* JD primary section */
-  .jd-main {
+  .jd, .culture, .form-section {
     background: #ffffff; border: 1px solid #e6e6e2; border-radius: 12px;
     padding: 22px 24px; margin-bottom: 22px;
   }
-  .jd-main section.block { margin-bottom: 18px; }
-  .jd-main section.block:last-child { margin-bottom: 0; }
-  .jd-main h3 {
+  .jd h3, .culture h3, .form-section h3.section-title {
     margin: 0 0 8px; font-size: 13px; letter-spacing: 0.04em;
-    text-transform: uppercase; color: #7a7a72;
-    font-weight: 600;
+    text-transform: uppercase; color: #7a7a72; font-weight: 600;
   }
-  .jd-main p, .jd-main ul, .jd-main ol { margin: 0 0 10px; }
-  .jd-main ul { padding-left: 18px; }
-  .jd-main li { margin-bottom: 5px; }
+  .jd .block { margin-bottom: 16px; }
+  .jd .block:last-child { margin-bottom: 0; }
+  .jd p, .jd ul, .jd ol { margin: 0 0 10px; }
+  .jd ul { padding-left: 18px; }
+  .jd li { margin-bottom: 5px; }
+
+  .comp {
+    background: #f0f4ec; border-left: 3px solid #6a9b5a;
+    padding: 10px 14px; border-radius: 0 6px 6px 0;
+    font-size: 13px; margin-bottom: 16px;
+  }
+  .comp strong { color: #2a2a26; }
+
   .pill {
     display: inline-block; padding: 2px 8px; border-radius: 999px;
     background: #eef0ea; color: #4a4a44; font-size: 11.5px; font-weight: 500;
@@ -130,81 +107,41 @@
   }
   .pill.warm { background: #fff1e0; color: #8a4d10; }
   .pill.cool { background: #e7f0ff; color: #1e4593; }
-  .comp {
-    background: #f0f4ec; border-left: 3px solid #6a9b5a;
-    padding: 10px 14px; border-radius: 0 6px 6px 0;
-    font-size: 13px; margin-bottom: 16px;
-  }
-  .comp strong { color: #2a2a26; }
-  details.jd-extra { margin-top: 6px; font-size: 13px; }
-  details.jd-extra summary {
-    cursor: pointer; color: #4a4a44; font-size: 12.5px; padding: 4px 0;
-  }
-  details.jd-extra summary:hover { color: #1a1a1a; }
 
-  /* Culture card */
-  .culture-card {
-    background: #fbfaf3; border: 1px solid #e6e0c8; border-radius: 12px;
-    padding: 20px 22px; margin-bottom: 22px;
-  }
-  .culture-card h3 {
-    margin: 0 0 10px; font-size: 13px; letter-spacing: 0.04em;
-    text-transform: uppercase; color: #7a6a32; font-weight: 600;
-  }
-  .culture-card p { margin: 0 0 10px; }
-  .culture-card p strong { color: #2a2a26; }
-  .culture-card ul { margin: 0; padding-left: 20px; }
-  .culture-card li { margin-bottom: 5px; }
+  .culture { background: #fbfaf3; border-color: #e6e0c8; }
+  .culture h3 { color: #7a6a32; }
+  .culture p strong { color: #2a2a26; }
 
-  /* Checklist banner */
-  .checklist-banner {
+  .banner {
     background: #1f2a44; color: #f4f4ef;
     border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;
     font-size: 13.5px; line-height: 1.5;
   }
-  .checklist-banner strong { color: #fff; }
-  .checklist-banner .small { color: #b8c2dc; font-size: 12px; margin-top: 6px; display: block; }
-  .checklist-banner .payout-chip {
+  .banner strong { color: #fff; }
+  .banner .small { color: #b8c2dc; font-size: 12px; margin-top: 6px; display: block; }
+  .banner .chip {
     display: inline-block; margin-top: 10px;
     background: #2a8c4a; color: #fff;
     padding: 4px 12px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+    font-size: 12px; font-weight: 600;
   }
 
-  /* Checklist section */
-  .checklist-section {
-    background: #ffffff; border: 1px solid #e6e6e2; border-radius: 12px;
-    padding: 22px 24px;
-  }
-  .checklist-section h3.section-title {
-    margin: 0 0 14px; font-size: 14px; letter-spacing: 0.02em;
-    color: #2a2a26; font-weight: 600;
-  }
-  .candidate-card {
-    background: #fafaf6; border: 1px solid #e0e0d8; border-radius: 8px;
-    padding: 14px 16px; margin-bottom: 18px;
-    font-size: 13px; color: #2a2a26;
-  }
-  .candidate-card .field {
-    display: grid; grid-template-columns: 140px 1fr; gap: 10px;
+  .form .field {
+    display: grid; grid-template-columns: 160px 1fr; gap: 10px;
     align-items: center; margin-bottom: 8px;
   }
-  .candidate-card .field:last-child { margin-bottom: 0; }
-  .candidate-card label {
-    font-weight: 600; color: #4a4a44; font-size: 12.5px;
-  }
-  .candidate-card input[type=text] {
+  .form .field.tall { align-items: flex-start; }
+  .form .field label { font-weight: 600; color: #4a4a44; font-size: 12.5px; padding-top: 8px; }
+  .form input[type=text], .form input[type=email], .form textarea {
     appearance: none; border: 1px solid #d6d6cf; border-radius: 6px;
-    padding: 7px 10px; font-size: 13px; background: #fff;
-    font-family: inherit; color: #1a1a1a;
-    width: 100%;
+    padding: 8px 11px; font-size: 13px; background: #fff;
+    font-family: inherit; color: #1a1a1a; width: 100%;
   }
-  .candidate-card input[type=text]:focus {
+  .form textarea { min-height: 70px; resize: vertical; }
+  .form input:focus, .form textarea:focus {
     outline: none; border-color: #2a5fb8; box-shadow: 0 0 0 2px rgba(42,95,184,.15);
   }
-  @media (max-width: 600px) {
-    .candidate-card .field { grid-template-columns: 1fr; gap: 4px; }
-  }
+  @media (max-width: 600px) { .form .field { grid-template-columns: 1fr; gap: 4px; } }
 
   .traits .group { margin-bottom: 18px; }
   .traits .group:last-child { margin-bottom: 0; }
@@ -213,79 +150,71 @@
     color: #2a2a26; font-weight: 600;
     display: flex; align-items: center; gap: 8px;
   }
-  .traits .group.hard h4::before  { content: ""; width:8px; height:8px; border-radius:50%; background:#c44530; display:inline-block; }
-  .traits .group.fit h4::before   { content: ""; width:8px; height:8px; border-radius:50%; background:#2a8c4a; display:inline-block; }
-  .traits .group.bonus h4::before { content: ""; width:8px; height:8px; border-radius:50%; background:#b88a1f; display:inline-block; }
-  .traits .group.anti h4::before  { content: ""; width:8px; height:8px; border-radius:50%; background:#6f6f66; display:inline-block; }
+  .traits .group h4::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block;
+  }
+  .traits .group.hard h4::before { background: #c44530; }
+  .traits .group.fit h4::before { background: #2a8c4a; }
+  .traits .group.bonus h4::before { background: #b88a1f; }
+  .traits .group.anti h4::before { background: #6f6f66; }
   .traits .group .count {
-    margin-left: auto; font-size: 11.5px; color: #8a8a82; font-weight: 500;
-    background: #f0efea; padding: 2px 8px; border-radius: 999px;
+    margin-left: auto; font-size: 11.5px; color: #8a8a82;
+    font-weight: 500; background: #f0efea; padding: 2px 8px; border-radius: 999px;
   }
   .traits ul { list-style: none; padding-left: 0; margin: 0; }
-  .traits li {
-    margin: 0; padding: 0;
-  }
   .traits li label {
     display: flex; gap: 10px; align-items: flex-start;
     padding: 8px 10px; border-radius: 6px;
-    cursor: pointer;
+    cursor: pointer; color: #2a2a26; font-size: 13px; user-select: none;
     transition: background .12s;
-    color: #2a2a26; font-size: 13px;
-    user-select: none;
   }
   .traits li label:hover { background: #f4f3ee; }
   .traits li input[type=checkbox] {
-    appearance: none;
-    flex-shrink: 0;
+    appearance: none; flex-shrink: 0;
     width: 18px; height: 18px; margin: 1px 0 0;
     border: 1.5px solid #b8b8b0; border-radius: 4px;
-    background: #fff;
-    cursor: pointer;
-    position: relative;
-    transition: background .12s, border-color .12s;
+    background: #fff; cursor: pointer; position: relative;
   }
-  .traits li input[type=checkbox]:hover { border-color: #6a6a64; }
   .traits li input[type=checkbox]:checked {
     background: #1e6b34; border-color: #1e6b34;
   }
   .traits li input[type=checkbox]:checked::after {
-    content: "";
-    position: absolute;
-    left: 4px; top: 1px;
-    width: 5px; height: 10px;
+    content: ""; position: absolute;
+    left: 4px; top: 1px; width: 5px; height: 10px;
     border: solid #fff; border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-  .traits li input[type=checkbox]:focus-visible {
-    outline: 2px solid #2a5fb8; outline-offset: 2px;
-  }
-  .traits li label:has(input:checked) {
-    background: #f0f7f2;
-  }
-  .traits li label:has(input:checked) .item-text {
-    color: #4a5a4a;
-  }
-  .traits .item-text { flex: 1; }
+  .traits li label:has(input:checked) { background: #f0f7f2; }
 
-  .checklist-actions {
+  .actions {
     display: flex; gap: 10px; flex-wrap: wrap;
     margin-top: 18px; padding-top: 16px;
     border-top: 1px solid #e6e6e2;
+    align-items: center;
   }
   .btn {
     appearance: none; border: 1px solid #d6d6cf; background: #fff;
     padding: 8px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;
     color: #2a2a26; font-family: inherit; font-weight: 500;
+    text-decoration: none;
   }
   .btn:hover { background: #f0efea; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   .btn.primary:hover { background: #2a2a26; }
-  .btn.copied { background: #e6f4ea; border-color: #b6dcc1; color: #1e6b34; }
-  .progress-summary {
-    margin-left: auto; align-self: center;
-    font-size: 12.5px; color: #6a6a64;
+  .progress { margin-left: auto; font-size: 12.5px; color: #6a6a64; }
+  .progress strong { color: #1a1a1a; }
+
+  .success {
+    background: #e6f4ea; border: 1px solid #b6dcc1; color: #1e6b34;
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 22px; font-size: 13.5px;
   }
-  .progress-summary strong { color: #1a1a1a; }
+  .success strong { color: #11521f; }
+  .error-msg {
+    background: #fdecec; border: 1px solid #f0b7b7; color: #8a1d1d;
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px;
+  }
 
   footer {
     color: #8a8a82; font-size: 11.5px; text-align: center;
@@ -296,1103 +225,369 @@
 <body>
 
 <header class="page">
-  <h1>WeKruit Recruiter Job Board · 8 Open Roles</h1>
-  <p><strong style="color:#1e6b34;">$10K+ placement fee per hire.</strong> Open a role, review the JD, send candidates back with the checklist filled in.</p>
+  <h1>WeKruit Recruiter Job Board</h1>
+  <p>
+    <strong>$10K+ placement fee per hire.</strong> Open a role, review the JD, send candidates back with the checklist filled in.
+  </p>
 </header>
 
-<nav class="tabs" id="tabs">
-  <a href="#/role-1" data-target="role-1">Research Scientist · Co. A</a>
-  <a href="#/role-2" data-target="role-2">SWE, Data &amp; Evals · Co. A</a>
-  <a href="#/role-3" data-target="role-3">Founding Engineer · Co. B</a>
-  <a href="#/role-4" data-target="role-4">Founding PM · Co. B</a>
-  <a href="#/role-5" data-target="role-5">Founding Growth · Co. B</a>
-  <a href="#/role-6" data-target="role-6">Objective-C Engineer · Co. C</a>
-  <a href="#/role-7" data-target="role-7">macOS DevOps · Co. C</a>
-  <a href="#/role-8" data-target="role-8">Product Engineer · Co. D</a>
-</nav>
-
-<main>
-
-<div id="landing">
-  <div class="payout-strip">
-    <strong>$10K+ placement fee per hire</strong> <span class="dim">· paid on candidate signing &amp; start · higher payouts on senior roles</span>
-  </div>
-  <div class="landing-msg">
-    <strong>How this works — for the recruiters we partner with:</strong>
-    <ol style="margin:8px 0 0; padding-left:18px;">
-      <li>Open any role below — each has its own URL you can bookmark or share with your team.</li>
-      <li>Read the JD on top. The checklist underneath is what makes a candidate a real fit.</li>
-      <li>For every candidate, fill in the candidate fields and tick every box that applies.</li>
-      <li>Hit <em>Copy submission</em>, paste it into your reply, attach the resume — done.</li>
-    </ol>
-    <span style="display:block; margin-top:8px; color:#6a6a64; font-size:12.5px;">Your progress is saved locally in your browser, so you can come back to a partly-filled checklist later.</span>
-  </div>
-  <div class="role-grid">
-    <a href="#/role-1"><div class="num">Role 1 · Co. A</div><div class="ttl">Research Scientist (Post-Training)</div><div class="meta">SF · In-person · ML Research</div></a>
-    <a href="#/role-2"><div class="num">Role 2 · Co. A</div><div class="ttl">SWE, Data &amp; Evals</div><div class="meta">SF · In-person · Data Infra</div></a>
-    <a href="#/role-3"><div class="num">Role 3 · Co. B</div><div class="ttl">Founding Engineer</div><div class="meta">SF · On-site · Systems / OS-level</div></a>
-    <a href="#/role-4"><div class="num">Role 4 · Co. B</div><div class="ttl">Founding Product Manager</div><div class="meta">SF · On-site · Technical PM</div></a>
-    <a href="#/role-5"><div class="num">Role 5 · Co. B</div><div class="ttl">Founding Growth</div><div class="meta">SF · On-site · Growth / Content</div></a>
-    <a href="#/role-6"><div class="num">Role 6 · Co. C</div><div class="ttl">Objective-C Engineer</div><div class="meta">SF · On-site · Native macOS</div></a>
-    <a href="#/role-7"><div class="num">Role 7 · Co. C</div><div class="ttl">macOS DevOps</div><div class="meta">SF · On-site · Mac fleet infra</div></a>
-    <a href="#/role-8"><div class="num">Role 8 · Co. D</div><div class="ttl">Product Engineer (Full-Stack)</div><div class="meta">Early-stage · TypeScript</div></a>
-  </div>
-</div>
-
-<!-- ROLE 1 -->
-<section class="role" id="role-1">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>Research Scientist (Post-Training)</h2>
-      <div class="meta">
-        <span>Company A · Stealth voice-AI lab</span>
-        <span>San Francisco · In-person</span>
-        <span><span class="pill warm">ML Research</span><span class="pill">Speech</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <div class="comp"><strong>Comp:</strong> $180K–$500K base + significant equity. Immigration support. Medical/dental/vision + 401(k).</div>
-    <section class="block">
-      <h3>About the company</h3>
-      <p>Building a duplex speech-to-speech model so voice AI feels as natural as talking to a person. Founders bring experience from a $2B+ autonomy company and from co-creating a leading consumer voice assistant.</p>
-    </section>
-    <section class="block">
-      <h3>What they want</h3>
-      <ul>
-        <li>PhD in ML or related, with publications at top conferences</li>
-        <li>1+ years training LLM / diffusion / flow-matching on 1B+ param models, <em>or</em> training SOTA speech models</li>
-        <li>Post-training data curation &amp; supervised fine-tuning of pre-trained models</li>
-        <li>Designed &amp; built evaluation workflows (automated or human-in-the-loop)</li>
-        <li><em>Bonus:</em> built something on their own (project, startup, side-hustle) or early-stage startup experience</li>
-      </ul>
-    </section>
-    <details class="jd-extra">
-      <summary>Interview process</summary>
-      <p>Vibe check (30m) → 2 × 45m technical → 2 × 30m culture → half-day onsite co-work. First interview to offer in ~1 week.</p>
-    </details>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> today's voice AI feels robotic and laggy. A truly duplex speech-to-speech model — one that listens, thinks, and speaks in the same continuous loop — makes talking to AI feel as natural as talking to a person.</p>
-    <ul>
-      <li>Training a speech foundation model on 100+ TB of audio, with the data engine built to match</li>
-      <li>Founding team includes leadership from a $2B+ autonomy company and a co-creator of a leading consumer voice assistant</li>
-      <li>SF in-person, intense schedule (M–F deep work + evenings, regularly on weekends)</li>
-      <li>Stealth, well-funded; immigration support; significant equity for early hires</li>
-      <li>Values: research that ships, 0→1 craftsmanship, taste for what users actually feel</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-1" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-1" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-1" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-1" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>PhD in ML / speech / related, with publications at top venues (NeurIPS, ICML, ICLR, Interspeech, ACL, etc.)</li>
-          <li>1+ year hands-on training large generative models: LLM / diffusion / flow-matching at 1B+ params, OR SOTA speech (TTS/ASR/codec)</li>
-          <li>Shipped post-training work: SFT, DPO/RLHF, data curation on pre-trained checkpoints</li>
-          <li>Built evaluation pipelines (automated benchmarks or human-in-the-loop)</li>
-          <li>Willing to work in-person in San Francisco</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>First-author paper in a speech / generative modeling area</li>
-          <li>Open-source release with traction (model, repo, demo)</li>
-          <li>Built or co-founded something (startup, side-hustle, hackathon win)</li>
-          <li>Early-stage startup experience (Series A or earlier)</li>
-          <li>Has trained models on 100+ TB datasets in past role</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Technical bonuses — nice, not required</h4>
-        <ul>
-          <li>Duplex / streaming / real-time speech model experience</li>
-          <li>Multimodal model training (audio + text)</li>
-          <li>Production deployment of research models</li>
-          <li>Familiarity with PyTorch + distributed training (FSDP, DeepSpeed)</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>No publication track record</li>
-          <li>Pure academic with no engineering / training-loop work</li>
-          <li>Only worked at megacorps; no scrappy or ambiguous chapters</li>
-          <li>Wants remote-only or refuses in-person SF</li>
-          <li>Resume centered on inference / serving infra rather than model training</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-1">Copy submission</button>
-      <button class="btn" data-reset="role-1">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-1"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ROLE 2 -->
-<section class="role" id="role-2">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>Software Engineer (Data &amp; Evals)</h2>
-      <div class="meta">
-        <span>Company A · Stealth voice-AI lab</span>
-        <span>San Francisco · In-person</span>
-        <span><span class="pill">Data Infra</span><span class="pill">Speech</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <div class="comp"><strong>Comp:</strong> $180K–$250K base + significant founding equity. Immigration support. Medical/dental/vision + 401(k).</div>
-    <section class="block">
-      <h3>About the company</h3>
-      <p>Same team as the Research Scientist role — building duplex speech-to-speech models trained on 100+ TB of audio data. This role owns the data engine that feeds the model.</p>
-    </section>
-    <section class="block">
-      <h3>What they want</h3>
-      <ul>
-        <li>Built infrastructure &amp; distributed data pipelines processing 10s of TBs of data</li>
-        <li>Worked with multimodal data in AI/ML products or systems</li>
-        <li>Learns quickly, thrives in fast-paced environments</li>
-        <li>Hands-on with batch processing, real-time streaming, and distributed orchestration (Spark, Kafka, Flyte, Kubernetes)</li>
-        <li><em>Bonus:</em> built something themselves; speech processing transformation pipelines (transcription, diarization, enhancement, filtering)</li>
-      </ul>
-    </section>
-    <details class="jd-extra">
-      <summary>Interview process &amp; lifestyle</summary>
-      <p>Vibe check (30m) → 2 × 45m technical → 2 × 30m culture → half-day data-system co-work onsite.<br>
-      Note: team works M–F morning to evening in-person, remotely again after dinner, and regularly on weekends.</p>
-    </details>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> today's voice AI feels robotic and laggy. A truly duplex speech-to-speech model — one that listens, thinks, and speaks in the same continuous loop — makes talking to AI feel as natural as talking to a person.</p>
-    <ul>
-      <li>Training a speech foundation model on 100+ TB of audio, with the data engine built to match</li>
-      <li>Founding team includes leadership from a $2B+ autonomy company and a co-creator of a leading consumer voice assistant</li>
-      <li>SF in-person, intense schedule (M–F deep work + evenings, regularly on weekends)</li>
-      <li>Stealth, well-funded; immigration support; significant equity for early hires</li>
-      <li>Values: research that ships, 0→1 craftsmanship, taste for what users actually feel</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-2" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-2" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-2" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-2" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>Built and operated distributed data pipelines processing 10+ TB of data</li>
-          <li>Production experience with at least 2 of: Spark, Kafka, Flyte, Airflow, Kubernetes</li>
-          <li>Worked with multimodal data (audio, image, video, or mixed) inside an AI/ML product</li>
-          <li>Comfortable with both batch and real-time streaming systems</li>
-          <li>Willing to work in-person in SF, with intense schedule (evenings + some weekends)</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>Speech-specific pipelines: transcription, diarization, VAD, enhancement, filtering</li>
-          <li>Owned a 0→1 data platform / ingestion system end-to-end</li>
-          <li>Early-stage startup experience (Seed–Series B)</li>
-          <li>Founder, side project with real users, or meaningful OSS contributions</li>
-          <li>Demonstrated ability to ramp on new tools fast (e.g., new framework adopted and shipped in &lt;1 quarter)</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Technical bonuses — nice, not required</h4>
-        <ul>
-          <li>Eval infrastructure for ML models (offline + online)</li>
-          <li>GPU/CPU resource orchestration at scale</li>
-          <li>Cost optimization on large data workflows (S3, Parquet, Delta/Iceberg)</li>
-          <li>Audio codec, signal processing, or DSP fundamentals</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>Pure backend CRUD background; no data-scale experience</li>
-          <li>Frontend-only or product-eng-only career</li>
-          <li>Only worked with sub-100 GB datasets</li>
-          <li>Strong preference for remote / fixed 40-hour weeks</li>
-          <li>Looking for ML research / modeling roles rather than data infra</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-2">Copy submission</button>
-      <button class="btn" data-reset="role-2">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-2"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ROLE 3 -->
-<section class="role" id="role-3">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>Founding Engineer</h2>
-      <div class="meta">
-        <span>Company B · Stealth voice-computing startup</span>
-        <span>San Francisco · On-site</span>
-        <span><span class="pill">Systems</span><span class="pill cool">OS-level</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <div class="comp"><strong>Comp:</strong> $100K–$200K cash + founding-team equity. SF on-site.</div>
-    <section class="block">
-      <h3>About the company</h3>
-      <p>A voice-first input layer that reads OS state (accessibility tree, semantic structures, visual surfaces) so AI knows what the user is looking at. Recently raised an $8M+ angel round. Mission: let users work "at the speed of thought."</p>
-    </section>
-    <section class="block">
-      <h3>What they want</h3>
-      <ul>
-        <li>Lead context &amp; perception engineering — read OS state, accessibility trees, semantic + visual surfaces</li>
-        <li>Own backend systems + low-level client logic for real-time audio streaming, LLM orchestration, action execution</li>
-        <li>Ship core updates fast based on telemetry; latency and reliability are the metrics</li>
-        <li>Design API-first contracts so AI capabilities plug into the UI seamlessly</li>
-        <li>Set up automated testing/benchmarking that lets the team safely use AI coding tools to accelerate</li>
-      </ul>
-    </section>
-    <section class="block">
-      <h3>You might thrive if you have</h3>
-      <ul>
-        <li>Strong core systems engineering chops; understand how low-level decisions affect latency &amp; reliability</li>
-        <li>OS-level API experience (Accessibility APIs, window management, audio drivers) on macOS / Windows / iOS / Android</li>
-        <li>Hybrid builder mindset — technical optimization with product-driven execution</li>
-        <li>Founder / 0→1 product DNA</li>
-      </ul>
-    </section>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> the next computing interface is voice plus OS context. AI agents are only useful when they actually see what the user sees — accessibility tree, semantic surfaces, visual layout. The mission is to let people work "at the speed of thought."</p>
-    <ul>
-      <li>Voice-first input layer that reads live OS state (accessibility, audio, visual) and routes it to AI</li>
-      <li>$8M+ angel round; small founding team in SF, on-site</li>
-      <li>Hybrid builder mindset — technical depth + product-driven shipping</li>
-      <li>Daily power-users of AI coding tools; expect candidates to be the same</li>
-      <li>Values: 0→1 DNA, founder energy, scrappy ownership over staff-level scope</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-3" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-3" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-3" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-3" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>4+ YOE systems / desktop / OS-level engineering</li>
-          <li>Direct experience with OS-level APIs: macOS Accessibility, AppKit, Win32, Core Audio, AVFoundation, audio drivers, or window management</li>
-          <li>Shipped a product where latency / reliability was the primary metric (real-time audio, streaming, gaming, terminals, etc.)</li>
-          <li>Comfortable in low-level languages: Swift/Obj-C, C/C++, Rust, or equivalent</li>
-          <li>Willing to be on-site in SF</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>Former founder or built and launched their own product / side-project with real users</li>
-          <li>Shipped a desktop / mobile app that integrates with OS-level context</li>
-          <li>Worked on LLM orchestration, agents, or real-time AI in production</li>
-          <li>Built telemetry / benchmarking infra used by the rest of the team</li>
-          <li>Open-source contributions in systems / desktop space</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Technical bonuses — nice, not required</h4>
-        <ul>
-          <li>Streaming ASR / speech model integration</li>
-          <li>WebRTC, gRPC, low-latency networking</li>
-          <li>Reverse engineering / hooking system APIs</li>
-          <li>Security &amp; sandboxing on macOS / Windows</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>Pure web / frontend background; never touched OS APIs</li>
-          <li>Big-co only career with no scrappy ownership</li>
-          <li>ML researcher looking to switch to engineering</li>
-          <li>Wants remote / hybrid</li>
-          <li>7+ YOE positioning for Staff / Architect scope (this is a hands-on founding seat)</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-3">Copy submission</button>
-      <button class="btn" data-reset="role-3">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-3"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ROLE 4 -->
-<section class="role" id="role-4">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>Founding Product Manager</h2>
-      <div class="meta">
-        <span>Company B · Stealth voice-computing startup</span>
-        <span>San Francisco · On-site</span>
-        <span><span class="pill">Product</span><span class="pill cool">Technical PM</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <div class="comp"><strong>Comp:</strong> $100K–$200K cash + founding-team equity.</div>
-    <section class="block">
-      <h3>About the role</h3>
-      <p>Hands-on product owner bridging technical build and user need. Uses AI-assisted tools to rapidly prototype + ship. Owns roadmap, market insights, prioritization, full lifecycle, GTM strategy, and stakeholder alignment.</p>
-    </section>
-    <section class="block">
-      <h3>You might thrive if you have</h3>
-      <ul>
-        <li>Strong product engineering background; understand how technical decisions hit the end user</li>
-        <li>Thrive in zero-to-one, ambiguous environments; comfortable making independent UX calls without a perfect roadmap</li>
-        <li>Power user of AI coding tools (Claude Code, Copilot) — treat them as an extension of your mind</li>
-        <li>Built context-aware AI systems or integrated LLMs into consumer products</li>
-        <li>Former founder or repeated 0→1 attempts</li>
-      </ul>
-    </section>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> the next computing interface is voice plus OS context. AI agents are only useful when they actually see what the user sees — accessibility tree, semantic surfaces, visual layout. The mission is to let people work "at the speed of thought."</p>
-    <ul>
-      <li>Voice-first input layer that reads live OS state (accessibility, audio, visual) and routes it to AI</li>
-      <li>$8M+ angel round; small founding team in SF, on-site</li>
-      <li>Hybrid builder mindset — technical depth + product-driven shipping</li>
-      <li>Daily power-users of AI coding tools; expect candidates to be the same</li>
-      <li>Values: 0→1 DNA, founder energy, scrappy ownership over staff-level scope</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-4" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-4" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-4" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-4" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>Technical PM or product engineer background; can read code / open PRs, not just spec</li>
-          <li>Owned at least one 0→1 product or major feature from idea to launch</li>
-          <li>Power user of AI coding tools (Claude Code, Cursor, Copilot, v0) — daily, not occasional</li>
-          <li>Integrated LLMs into a shipped consumer or prosumer product</li>
-          <li>On-site in SF</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>Former founder; failed attempts count</li>
-          <li>Early PM at a Seed–Series A startup (one of the first few PMs)</li>
-          <li>Built &amp; shipped a personal product / side-project with real users</li>
-          <li>Built in public — newsletter, X presence, OSS, Show HN</li>
-          <li>Has worked directly with users and made UX decisions independently</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Technical bonuses — nice, not required</h4>
-        <ul>
-          <li>Voice / speech UX experience</li>
-          <li>Productivity, dev tools, or input-method product background</li>
-          <li>Experience with desktop app UX (macOS / Windows)</li>
-          <li>Prompt engineering / RAG / agent workflows shipped to users</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>Big-co PM with no technical execution chops</li>
-          <li>Roadmap-only PM who doesn't ship</li>
-          <li>Strategy / consulting background pivoting into product without builds</li>
-          <li>Wants remote; expects a defined process</li>
-          <li>Looking for management scope (this is an IC founding role)</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-4">Copy submission</button>
-      <button class="btn" data-reset="role-4">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-4"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ROLE 5 -->
-<section class="role" id="role-5">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>Founding Growth</h2>
-      <div class="meta">
-        <span>Company B · Stealth voice-computing startup</span>
-        <span>San Francisco · On-site</span>
-        <span><span class="pill">Growth</span><span class="pill">Content</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <div class="comp"><strong>Comp:</strong> $60K–$120K USD + founding-team equity.</div>
-    <section class="block">
-      <h3>About the role</h3>
-      <p>Growth generalist across content, distribution, creator partnerships, and experimentation. Decomposes the product's value across audiences and use cases, figures out what resonates where, builds playbooks that turn early traction into compounding growth.</p>
-    </section>
-    <section class="block">
-      <h3>What you'll do</h3>
-      <ul>
-        <li>Ship content natively across X/Twitter, LinkedIn, Reddit, and emerging platforms — adapting format, voice, and hooks per platform</li>
-        <li>Build and scale a creator / partner / community ecosystem</li>
-        <li>Run experiments across messaging, formats, audience targeting, channel strategy</li>
-        <li>Be the internal voice of the customer — channel insights back to product, design, leadership</li>
-      </ul>
-    </section>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> the next computing interface is voice plus OS context. AI agents are only useful when they actually see what the user sees — accessibility tree, semantic surfaces, visual layout. The mission is to let people work "at the speed of thought."</p>
-    <ul>
-      <li>Voice-first input layer that reads live OS state (accessibility, audio, visual) and routes it to AI</li>
-      <li>$8M+ angel round; small founding team in SF, on-site</li>
-      <li>Hybrid builder mindset — technical depth + product-driven shipping</li>
-      <li>Daily power-users of AI coding tools; expect candidates to be the same</li>
-      <li>Values: 0→1 DNA, founder energy, scrappy ownership over staff-level scope</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-5" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-5" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-5" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-5" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>3+ years in growth, marketing, content, or partnerships at a startup or fast-moving company</li>
-          <li>Shipped work (campaigns, content series, partnerships) — not strategy decks only</li>
-          <li>Culturally fluent on X/Twitter, LinkedIn, Reddit — can show personal or work account with engagement</li>
-          <li>Excellent written English; can shift tone across platforms</li>
-          <li>On-site in SF</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>Personal X / LinkedIn presence with real reach (consistent posting, replies, engagement)</li>
-          <li>Built a creator / influencer / community program from scratch</li>
-          <li>Founder or solo-shipper background — has tried to grow their own thing</li>
-          <li>Demonstrated bias to run 10 small experiments rather than 1 perfect campaign</li>
-          <li>Worked in dev tools, productivity, or consumer AI</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Bonuses — nice, not required</h4>
-        <ul>
-          <li>Power user of AI tools for content, video, design (Claude, Midjourney, ElevenLabs, Descript, etc.)</li>
-          <li>Has launched something on Product Hunt / Show HN / r/SaaS with a real spike</li>
-          <li>Video / short-form content production skills</li>
-          <li>Owned attribution / lifecycle / lifecycle analytics tooling</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>Enterprise demand-gen / SDR / pure paid-ads background with no organic instinct</li>
-          <li>Agency-only experience with no in-house ownership</li>
-          <li>Wants a defined playbook, hates ambiguity</li>
-          <li>No public footprint at all (no X, no LinkedIn posting, no portfolio)</li>
-          <li>Looking for hybrid / remote</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-5">Copy submission</button>
-      <button class="btn" data-reset="role-5">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-5"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ROLE 6 -->
-<section class="role" id="role-6">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>Objective-C Engineer</h2>
-      <div class="meta">
-        <span>Company C · Mac-native startup</span>
-        <span>San Francisco · On-site</span>
-        <span><span class="pill">Native macOS</span><span class="pill warm">Low-level</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <section class="block">
-      <h3>From the JD</h3>
-      <ul>
-        <li>Strong background in Objective-C</li>
-        <li>Deep experience building for macOS</li>
-        <li>Skilled in reverse engineering</li>
-        <li>Only ship clean, high-quality code</li>
-        <li>Using AI agents to 10× your productivity</li>
-      </ul>
-    </section>
-    <section class="block">
-      <h3>How to read this</h3>
-      <p>This is a hands-on macOS systems role. We need someone who is genuinely deep in Apple's older + modern stack, can poke at undocumented APIs and decompiled binaries, and has the taste to keep the codebase clean rather than ship duct tape. Heavy AI-tooling usage is a culture signal — they want builders who multiply their own output, not skeptics.</p>
-    </section>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> "nobody is going to download another agent app." AI agents should reach users where they already live — iMessage, WhatsApp, Telegram, Discord, Slack, Instagram. The messaging backbone <em>is</em> the product.</p>
-    <ul>
-      <li>Sub-1-second edge delivery; SOC 2-ready; isolated dedicated environments with human-in-the-loop controls</li>
-      <li>Open-source framework, unified API across every channel, deep observability for developers</li>
-      <li>iMessage interop runs on a real Mac fleet at data-center scale — that is why Roles 6 and 7 both exist on this team</li>
-      <li>Heavy AI-tooling culture; engineers are expected to 10× their output with AI agents in the loop</li>
-      <li>Values: clean code, owner mindset, builders not skeptics</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-6" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-6" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-6" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-6" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>4+ years shipping production Objective-C code (not just Swift with Obj-C bridging)</li>
-          <li>Deep native macOS dev experience: AppKit, Foundation, Core Audio, Core Graphics, XPC</li>
-          <li>Reverse engineering experience: Hopper, IDA, Ghidra, otool, class-dump, or similar</li>
-          <li>Demonstrated code-quality bar — OSS, code samples, or strong references</li>
-          <li>Willing to be on-site in SF, comfortable with AI agents in daily workflow</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>Shipped a popular macOS app, kext, helper tool, or system extension</li>
-          <li>Has hooked / extended undocumented APIs and dealt with codesigning / sandboxing realities</li>
-          <li>Mac jailbreak, MDM, or security-tooling background</li>
-          <li>OSS contributions to known Mac projects (Sparkle, BetterTouchTool, MacForge, etc.)</li>
-          <li>Daily user of AI coding tools (Claude Code, Cursor, Copilot) with measurable output gain</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Bonuses — nice, not required</h4>
-        <ul>
-          <li>Audio drivers (CoreAudio HAL plugins, virtual devices)</li>
-          <li>Accessibility API expertise (AX tree, AT-SPI)</li>
-          <li>Mac kernel extensions, DriverKit, EndpointSecurity</li>
-          <li>Swift + Obj-C interop in mature codebases</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>iOS-only background with no macOS depth</li>
-          <li>Swift-first developer who avoids Obj-C</li>
-          <li>Web / cross-platform (Electron, RN) only</li>
-          <li>Anti-AI-tooling sentiment</li>
-          <li>Wants remote; expects "Apple corp" pace and process</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-6">Copy submission</button>
-      <button class="btn" data-reset="role-6">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-6"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ROLE 7 -->
-<section class="role" id="role-7">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>macOS DevOps</h2>
-      <div class="meta">
-        <span>Company C · Mac fleet infra (same team as Role 6)</span>
-        <span>San Francisco · On-site</span>
-        <span><span class="pill">Infra</span><span class="pill">Automation</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <section class="block">
-      <h3>From the JD</h3>
-      <ul>
-        <li>Build, operate, and scale <strong>macOS data center infrastructure</strong></li>
-        <li>Develop automation using <strong>Swift and shell scripting (bash/zsh)</strong></li>
-        <li>Troubleshoot and resolve <strong>infrastructure and systems issues</strong></li>
-      </ul>
-    </section>
-    <section class="block">
-      <h3>How to read this</h3>
-      <p>This is a rare niche — Mac fleets at data-center scale. Think MacStadium-style operations, CI farms for iOS/macOS apps, or specialized rendering / ML workloads on Apple Silicon. Candidates should be comfortable with both Apple's quirks (provisioning, MDM, T2/Secure Enclave) and standard Linux-DC ops.</p>
-    </section>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> "nobody is going to download another agent app." AI agents should reach users where they already live — iMessage, WhatsApp, Telegram, Discord, Slack, Instagram. The messaging backbone <em>is</em> the product.</p>
-    <ul>
-      <li>Sub-1-second edge delivery; SOC 2-ready; isolated dedicated environments with human-in-the-loop controls</li>
-      <li>Open-source framework, unified API across every channel, deep observability for developers</li>
-      <li>iMessage interop runs on a real Mac fleet at data-center scale — that is why Roles 6 and 7 both exist on this team</li>
-      <li>Heavy AI-tooling culture; engineers are expected to 10× their output with AI agents in the loop</li>
-      <li>Values: clean code, owner mindset, builders not skeptics</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-7" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-7" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-7" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-7" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>3+ years operating Mac fleets at scale (CI farms, MDM-managed fleets, MacStadium / Orka, or in-house data center Macs)</li>
-          <li>Strong shell scripting (bash &amp; zsh) plus working Swift for automation tools</li>
-          <li>Hands-on infra troubleshooting: networking, storage, kernel panics, provisioning failures</li>
-          <li>Comfortable with imaging / provisioning workflows on modern Apple Silicon</li>
-          <li>On-site in SF</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>Experience with MDM (Jamf, Kandji, Mosyle, SimpleMDM) at fleet scale</li>
-          <li>Built automation that replaced manual ops work (and can quantify time saved)</li>
-          <li>Worked on iOS/macOS CI infrastructure (Xcode Cloud, Bitrise, custom runners)</li>
-          <li>Comfortable bridging Apple-world tooling with Linux DC patterns (Ansible, Terraform, observability)</li>
-          <li>Has shipped a tool or runbook that the rest of the team relies on daily</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Bonuses — nice, not required</h4>
-        <ul>
-          <li>DEP / Apple Business Manager experience</li>
-          <li>Apple Silicon virtualization (Tart, Anka, Apple Virtualization framework)</li>
-          <li>Networking deep-dive (PXE alternatives for Mac, custom NetBoot/NetInstall)</li>
-          <li>Security &amp; compliance — FileVault, Gatekeeper, MDM compliance reporting</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>Pure Linux/cloud SRE with no Apple-ecosystem experience</li>
-          <li>IT-helpdesk background with no infra-at-scale work</li>
-          <li>Doesn't code — only configures GUI tools</li>
-          <li>Wants remote / hybrid</li>
-          <li>Looking for management role rather than hands-on IC</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-7">Copy submission</button>
-      <button class="btn" data-reset="role-7">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-7"></div>
-    </div>
-  </div>
-</section>
-
-<!-- ROLE 8 -->
-<section class="role" id="role-8">
-  <a href="#/" class="back-link">← All roles</a>
-  <div class="role-header">
-    <div>
-      <h2>Product Engineer (Full-Stack)</h2>
-      <div class="meta">
-        <span>Company D · Early-stage startup</span>
-        <span><span class="pill cool">Full-stack</span><span class="pill">TypeScript</span></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="jd-main">
-    <section class="block">
-      <h3>About the role</h3>
-      <p>Full-stack product engineer at an early-stage company. Sweet spot is 4–5 years of full-time software engineering with strong product orientation — shipping user-facing features end-to-end on a modern TypeScript / JavaScript stack. Not an ML, data science, or pure infra role.</p>
-    </section>
-    <section class="block">
-      <h3>How to read this</h3>
-      <p>We're looking for someone who's already proven they can own a product surface end-to-end at a small team, has 0→1 instincts, and is comfortable being one of the first 5–15 engineers. Megacorp-only paths and pure specialists (frontend-only, backend-only, ML research) are not the fit.</p>
-    </section>
-  </div>
-
-  <div class="culture-card">
-    <h3>Culture &amp; what they're building</h3>
-    <p><strong>The bet:</strong> mobile apps lose months waiting on app-store updates to test new revenue experiments. Use AI to automatically generate and test in-app features, ship them server-side, and let the experimentation platform decide what wins.</p>
-    <ul>
-      <li>SDKs across Swift, Kotlin, React Native, Flutter; 99.99% uptime target with robust fallbacks</li>
-      <li>A/B testing, subscription analytics, and segmentation — inspired by the experimentation platform from Meta</li>
-      <li>Real revenue impact in customer case studies (e.g. +77% subscription growth post-integration)</li>
-      <li>Generalist product engineers, not ML researchers — they use AI as a tool to ship faster</li>
-      <li>Early-stage, well-backed, growing fast; one of the first 5–15 engineers</li>
-    </ul>
-  </div>
-
-
-  <div class="checklist-banner">
-    <strong>Recruiters: please return this checklist with each candidate.</strong>
-    <span class="small">Fill in the candidate fields, tick every box the candidate satisfies, then use <em>Copy submission</em> below to grab the full checklist for your reply.</span>
-    <span class="payout-chip">$10K+ placement fee on successful hire</span>
-  </div>
-
-  <div class="checklist-section">
-    <h3 class="section-title">Candidate submission</h3>
-    <div class="candidate-card">
-      <div class="field"><label>Candidate name</label><input type="text" data-cand="role-8" data-field="name"></div>
-      <div class="field"><label>Resume / LinkedIn</label><input type="text" data-cand="role-8" data-field="link"></div>
-      <div class="field"><label>Current role</label><input type="text" data-cand="role-8" data-field="current"></div>
-      <div class="field"><label>Years of experience</label><input type="text" data-cand="role-8" data-field="yoe"></div>
-    </div>
-
-    <div class="traits">
-      <div class="group hard">
-        <h4>Hard filters — most required</h4>
-        <ul>
-          <li>3–6 YOE full-time software engineering, with 4–5 as the sweet spot</li>
-          <li>1.5+ consecutive years in a tier-1 engineering team</li>
-          <li>Full-stack evidence on resume: shipped features touching frontend + backend</li>
-          <li>TypeScript / JavaScript / modern web stack somewhere in their experience</li>
-          <li>Product engineering orientation: built user-facing or customer-facing software</li>
-          <li>Not primarily ML research, model training, data science, infra, or platform</li>
-        </ul>
-      </div>
-      <div class="group fit">
-        <h4>Strong fit signals — ideal 2+</h4>
-        <ul>
-          <li>Built or owned 0→1 product/features from scratch</li>
-          <li>Worked at an early-stage startup or small product team</li>
-          <li>Early engineer at a startup, roughly #1–15 or similar</li>
-          <li>Founded/co-founded something; failed attempts count</li>
-          <li>Side project with real usage, customers, revenue, or meaningful adoption</li>
-          <li>High-ownership project at work with ambiguous scope</li>
-          <li>Worked directly with customers/users or made product decisions</li>
-          <li>Builds in public: writing, OSS, talks, Show HN, meaningful GitHub, etc.</li>
-        </ul>
-      </div>
-      <div class="group bonus">
-        <h4>Technical bonuses — nice, not required</h4>
-        <ul>
-          <li>Data pipeline / ingestion / analytics infra experience</li>
-          <li>Worked with queues, async jobs, webhooks, ETL/ELT, events, backfills, or workflow systems</li>
-          <li>LLM APIs shipped in production: prompting, RAG, agents, evals, AI workflows</li>
-          <li>SDK / library / developer-tooling experience</li>
-          <li>Mobile experience: iOS, Android, React Native, Expo, etc.</li>
-        </ul>
-      </div>
-      <div class="group anti">
-        <h4>Anti-signals — flag if present</h4>
-        <ul>
-          <li>Wants ML research, model training, or data science role</li>
-          <li>Pure frontend specialist</li>
-          <li>Pure backend / infra / platform specialist</li>
-          <li>7+ YOE and positioning for Staff / Principal / Architect scope</li>
-          <li>Career is only megacorp → megacorp, with no scrappy or high-ownership chapters</li>
-          <li>&lt;1 year at every stop as a pattern, not a one-off</li>
-          <li>Resume is mostly consultancies / banks / agencies, with no product-company experience</li>
-          <li>No clear evidence of shipping customer-facing product</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="checklist-actions">
-      <button class="btn primary" data-copy="role-8">Copy submission</button>
-      <button class="btn" data-reset="role-8">Reset checklist</button>
-      <div class="progress-summary" data-progress="role-8"></div>
-    </div>
-  </div>
-</section>
-
+<main id="main">
+  <div class="state">Loading open roles…</div>
 </main>
 
 <footer>
-  8 roles across 4 companies · Each role has its own URL — bookmark, share, or open in separate tabs · Checklist state saved in your browser
+  Recruiter submissions land directly with the WeKruit team. <a href="mailto:admin1@wekruit.com">Questions?</a>
 </footer>
 
 <script>
-  const STORAGE_KEY = 'hb-checklist-v2';
+const API_BASE = "https://us-central1-wekruit-5f89b.cloudfunctions.net";
+const LIST_URL = API_BASE + "/paCollabJobsList";
+const SUBMIT_URL = API_BASE + "/paRecruiterSubmission";
+const STORAGE_PREFIX = "wkrb-v1:";
 
-  function loadState() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
-    catch (e) { return {}; }
-  }
-  function saveState(state) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    catch (e) {}
-  }
-  const state = loadState();
+let JOBS = null;
+let FETCH_ERROR = null;
 
-  // Convert every checklist <li> into a checkbox row, with a stable data-key per role+group+idx.
-  document.querySelectorAll('section.role').forEach(role => {
-    const roleId = role.id;
-    role.querySelectorAll('.traits .group').forEach((group, gi) => {
-      const groupClass = Array.from(group.classList).find(c => ['hard','fit','bonus','anti'].includes(c)) || ('g' + gi);
-      const items = group.querySelectorAll('li');
-      items.forEach((li, idx) => {
-        const key = roleId + ':' + groupClass + ':' + idx;
-        const text = li.innerHTML;
-        li.innerHTML = '<label><input type="checkbox" data-key="' + key + '"><span class="item-text">' + text + '</span></label>';
-        const cb = li.querySelector('input');
-        cb.checked = !!state[key];
-      });
-      const h4 = group.querySelector('h4');
-      if (h4 && !h4.querySelector('.count')) {
-        const span = document.createElement('span');
-        span.className = 'count';
-        h4.appendChild(span);
-      }
-    });
-  });
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
 
-  // Restore candidate text fields
-  document.querySelectorAll('input[data-cand]').forEach(inp => {
-    const key = 'cand:' + inp.dataset.cand + ':' + inp.dataset.field;
-    inp.value = state[key] || '';
-    inp.addEventListener('input', () => {
-      state[key] = inp.value;
-      saveState(state);
-    });
-  });
-
-  function updateProgress(roleId) {
-    const role = document.getElementById(roleId);
-    role.querySelectorAll('.traits .group').forEach(group => {
-      const total = group.querySelectorAll('input[type=checkbox]').length;
-      const checked = group.querySelectorAll('input[type=checkbox]:checked').length;
-      const count = group.querySelector('h4 .count');
-      if (count) count.textContent = checked + ' / ' + total;
-    });
-    const summary = role.querySelector('[data-progress]');
-    if (summary) {
-      const total = role.querySelectorAll('.traits input[type=checkbox]').length;
-      const checked = role.querySelectorAll('.traits input[type=checkbox]:checked').length;
-      summary.innerHTML = '<strong>' + checked + '</strong> of ' + total + ' boxes checked';
-    }
-  }
-
-  // Wire up checkbox changes
-  document.querySelectorAll('.traits input[type=checkbox]').forEach(cb => {
-    cb.addEventListener('change', () => {
-      state[cb.dataset.key] = cb.checked;
-      saveState(state);
-      const role = cb.closest('section.role');
-      if (role) updateProgress(role.id);
-    });
-  });
-
-  // Initial progress paint
-  document.querySelectorAll('section.role').forEach(r => updateProgress(r.id));
-
-  // Hash router
-  const landing = document.getElementById('landing');
-  const panels = document.querySelectorAll('section.role');
-  const tabLinks = document.querySelectorAll('nav.tabs a');
-
-  function showRoute() {
-    const hash = window.location.hash || '';
-    const match = hash.match(/^#\/(role-\d+)$/);
-    if (match) {
-      landing.classList.remove('show');
-      panels.forEach(p => p.classList.toggle('active', p.id === match[1]));
-      tabLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === hash));
+// Minimal Markdown — `-` bullet lists, blank-line paragraphs, **bold**, *em*, `code`.
+function mdInline(text) {
+  let s = escapeHtml(text);
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  return s;
+}
+function mdBlock(text) {
+  const lines = String(text || "").split("\n");
+  let html = "", listOpen = false;
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (l.startsWith("- ")) {
+      if (!listOpen) { html += "<ul>"; listOpen = true; }
+      html += "<li>" + mdInline(l.slice(2)) + "</li>";
+    } else if (l === "") {
+      if (listOpen) { html += "</ul>"; listOpen = false; }
     } else {
-      landing.classList.add('show');
-      panels.forEach(p => p.classList.remove('active'));
-      tabLinks.forEach(a => a.classList.remove('active'));
+      if (listOpen) { html += "</ul>"; listOpen = false; }
+      html += "<p>" + mdInline(l) + "</p>";
     }
-    window.scrollTo({ top: 0 });
   }
-  window.addEventListener('hashchange', showRoute);
-  showRoute();
+  if (listOpen) html += "</ul>";
+  return html;
+}
 
-  // Copy submission button: candidate fields + checklist with [x]/[ ] markers
-  document.querySelectorAll('[data-copy]').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const roleId = btn.getAttribute('data-copy');
-      const panel = document.getElementById(roleId);
-      const title = panel.querySelector('h2').innerText.trim();
-      const url = location.origin + location.pathname + '#/' + roleId;
-      const lines = ['Role: ' + title, 'Link: ' + url, ''];
+function loadFormState(jobId) {
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFIX + jobId);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveFormState(jobId, state) {
+  try { localStorage.setItem(STORAGE_PREFIX + jobId, JSON.stringify(state)); } catch (e) {}
+}
+function clearFormState(jobId) {
+  try { localStorage.removeItem(STORAGE_PREFIX + jobId); } catch (e) {}
+}
 
-      panel.querySelectorAll('.candidate-card .field').forEach(f => {
-        const label = f.querySelector('label').innerText.trim();
-        const val = f.querySelector('input').value.trim();
-        lines.push(label + ': ' + (val || '—'));
+async function fetchJobs() {
+  try {
+    const res = await fetch(LIST_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const body = await res.json();
+    if (!body.ok || !body.jobs) throw new Error(body.reason || "unknown");
+    JOBS = body.jobs;
+    render();
+  } catch (e) {
+    FETCH_ERROR = e.message || String(e);
+    render();
+  }
+}
+
+function renderLanding() {
+  const companyCount = new Set(JOBS.map(j => j.recruiterBoard.label.companyCode)).size;
+  return `
+    <div class="payout-strip">
+      <strong>$10K+ placement fee per hire</strong>
+      <span class="dim">· paid on candidate signing &amp; start · higher payouts on senior roles</span>
+    </div>
+    <div class="landing-msg">
+      <strong>How this works — for the recruiters we partner with:</strong>
+      <ol>
+        <li>Open any role below — each has its own URL you can bookmark or share with your team.</li>
+        <li>Read the JD on top. The checklist underneath is what makes a candidate a real fit.</li>
+        <li>For every candidate, fill in your contact + the candidate fields, then tick every box that applies.</li>
+        <li>Hit <em>Submit candidate</em>. We get the full checklist + your contact info, and circle back.</li>
+      </ol>
+      <span class="small">In-progress state is saved in your browser. You can come back to a partly-filled checklist later.</span>
+    </div>
+    <div class="role-grid">
+      ${JOBS.map(j => `
+        <a href="#/role/${encodeURIComponent(j.jobId)}">
+          <div class="num">Co. ${escapeHtml(j.recruiterBoard.label.companyCode)} · sort ${j.recruiterBoard.sortOrder}</div>
+          <div class="ttl">${escapeHtml(j.title)}</div>
+          <div class="meta">${escapeHtml(j.recruiterBoard.label.company.replace(/^Co\.\s*[A-Z]\s*·\s*/, ""))} · ${escapeHtml(j.recruiterBoard.label.location)}</div>
+        </a>
+      `).join("")}
+    </div>
+    <p style="margin-top:24px; color:#8a8a82; font-size:12px;">
+      ${JOBS.length} roles across ${companyCount} collab companies. State saved in your browser.
+    </p>
+  `;
+}
+
+function renderRole(job) {
+  const state = loadFormState(job.jobId);
+  state.checklist = state.checklist || {};
+  const pillsHtml = job.recruiterBoard.label.pills.map(p =>
+    `<span class="pill ${p.tone ? escapeHtml(p.tone) : ''}">${escapeHtml(p.text)}</span>`
+  ).join("");
+  const compBlock = job.compSummary
+    ? `<div class="comp"><strong>Comp:</strong> ${escapeHtml(job.compSummary)}</div>` : "";
+  const jdBlocksHtml = (job.jdBlocks || []).map(b => `
+    <section class="block">
+      <h3>${escapeHtml(b.heading)}</h3>
+      ${mdBlock(b.body)}
+    </section>
+  `).join("");
+  const interviewBlock = job.recruiterBoard.interviewProcess
+    ? `<section class="block"><h3>Interview process</h3><p>${escapeHtml(job.recruiterBoard.interviewProcess)}</p></section>` : "";
+  const cultureBullets = job.recruiterBoard.culture.bullets
+    .map(b => `<li>${mdInline(b)}</li>`).join("");
+
+  const groupsHtml = job.recruiterBoard.checklist.groups.map(g => {
+    const items = g.items.map(item => {
+      const checked = state.checklist[item.id] ? "checked" : "";
+      return `<li><label>
+        <input type="checkbox" data-cid="${escapeHtml(item.id)}" ${checked}>
+        <span>${escapeHtml(item.text)}</span>
+      </label></li>`;
+    }).join("");
+    const checkedCount = g.items.filter(i => state.checklist[i.id]).length;
+    return `
+      <div class="group ${g.kind}">
+        <h4>
+          ${escapeHtml(g.heading)}
+          <span class="count" data-count="${g.kind}">${checkedCount} / ${g.items.length}</span>
+        </h4>
+        <ul>${items}</ul>
+      </div>
+    `;
+  }).join("");
+
+  const totalItems = job.recruiterBoard.checklist.groups.reduce((s, g) => s + g.items.length, 0);
+  const totalChecked = job.recruiterBoard.checklist.groups
+    .flatMap(g => g.items)
+    .filter(i => state.checklist[i.id]).length;
+
+  return `
+    <a href="#/" class="back-link">← All roles</a>
+
+    <div class="role-header">
+      <div>
+        <h2>${escapeHtml(job.title)}</h2>
+        <div class="meta">
+          <span>${escapeHtml(job.recruiterBoard.label.company)}</span>
+          <span>${escapeHtml(job.recruiterBoard.label.location)}</span>
+          <span>${pillsHtml}</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="result-slot"></div>
+
+    <div class="jd">
+      ${compBlock}
+      ${jdBlocksHtml}
+      ${interviewBlock}
+    </div>
+
+    <div class="culture">
+      <h3>Culture &amp; what they're building</h3>
+      <p><strong>The bet:</strong> ${mdInline(job.recruiterBoard.culture.bet)}</p>
+      <ul>${cultureBullets}</ul>
+    </div>
+
+    <div class="banner">
+      <strong>Recruiters: please return this checklist with each candidate.</strong>
+      <span class="small">Fill in your contact + the candidate fields, tick every box the candidate satisfies, then hit <em>Submit candidate</em> below. Saved in your browser; you can come back later.</span>
+      <span class="chip">$10K+ placement fee on successful hire</span>
+    </div>
+
+    <form class="form-section form" id="submission-form">
+      <h3 class="section-title">Your contact (for follow-up)</h3>
+      <div class="field"><label>Your name *</label>
+        <input type="text" name="submitterName" required value="${escapeHtml(state.submitterName || '')}"></div>
+      <div class="field"><label>Your email *</label>
+        <input type="email" name="submitterEmail" required value="${escapeHtml(state.submitterEmail || '')}"></div>
+      <div class="field"><label>Your company</label>
+        <input type="text" name="submitterCompany" placeholder="Acme Recruiting (optional)" value="${escapeHtml(state.submitterCompany || '')}"></div>
+
+      <h3 class="section-title" style="margin-top:24px;">Candidate</h3>
+      <div class="field"><label>Candidate name *</label>
+        <input type="text" name="candidateName" required value="${escapeHtml(state.candidateName || '')}"></div>
+      <div class="field"><label>Resume / LinkedIn *</label>
+        <input type="text" name="candidateLink" required placeholder="https://linkedin.com/in/…" value="${escapeHtml(state.candidateLink || '')}"></div>
+      <div class="field"><label>Current role</label>
+        <input type="text" name="candidateCurrentRole" value="${escapeHtml(state.candidateCurrentRole || '')}"></div>
+      <div class="field"><label>Years of experience</label>
+        <input type="text" name="candidateYoe" value="${escapeHtml(state.candidateYoe || '')}"></div>
+      <div class="field tall"><label>Notes for us</label>
+        <textarea name="candidateNotes">${escapeHtml(state.candidateNotes || '')}</textarea></div>
+
+      <h3 class="section-title" style="margin-top:24px;">Fit checklist</h3>
+      <div class="traits">${groupsHtml}</div>
+
+      <div id="submit-error-slot"></div>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Submit candidate</button>
+        <button type="button" class="btn" data-act="reset">Reset checklist</button>
+        <div class="progress"><strong id="progress-checked">${totalChecked}</strong> of ${totalItems} boxes checked</div>
+      </div>
+    </form>
+  `;
+}
+
+function wireRolePage(job) {
+  const form = document.getElementById("submission-form");
+  if (!form) return;
+
+  form.addEventListener("input", () => {
+    const state = readForm(form);
+    saveFormState(job.jobId, state);
+    updateCounts(form, job);
+  });
+
+  form.querySelector('[data-act="reset"]').addEventListener("click", () => {
+    if (!confirm("Clear this role's checklist + candidate fields?")) return;
+    clearFormState(job.jobId);
+    render();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const state = readForm(form);
+    const errSlot = document.getElementById("submit-error-slot");
+    errSlot.innerHTML = "";
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+
+    const payload = {
+      jobId: job.jobId,
+      submitter: {
+        name: (state.submitterName || "").trim(),
+        email: (state.submitterEmail || "").trim(),
+        company: (state.submitterCompany || "").trim() || undefined,
+      },
+      candidate: {
+        name: (state.candidateName || "").trim(),
+        link: (state.candidateLink || "").trim(),
+        currentRole: (state.candidateCurrentRole || "").trim() || undefined,
+        yoe: (state.candidateYoe || "").trim() || undefined,
+        notes: (state.candidateNotes || "").trim() || undefined,
+      },
+      checklist: state.checklist || {},
+    };
+
+    try {
+      const res = await fetch(SUBMIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
-      lines.push('');
-
-      panel.querySelectorAll('.traits .group').forEach(g => {
-        lines.push(g.querySelector('h4').innerText.trim().replace(/\s+\d+\s*\/\s*\d+\s*$/, ''));
-        g.querySelectorAll('li').forEach(li => {
-          const cb = li.querySelector('input[type=checkbox]');
-          const text = li.querySelector('.item-text').innerText.trim();
-          lines.push((cb.checked ? '[x] ' : '[ ] ') + text);
-        });
-        lines.push('');
-      });
-
-      try {
-        await navigator.clipboard.writeText(lines.join('\n'));
-        const orig = btn.textContent;
-        btn.classList.add('copied');
-        btn.textContent = 'Copied ✓';
-        setTimeout(() => {
-          btn.classList.remove('copied');
-          btn.textContent = orig;
-        }, 1800);
-      } catch (e) {
-        btn.textContent = 'Copy failed';
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) {
+        errSlot.innerHTML = `<div class="error-msg">Submission failed: ${escapeHtml(body.reason || ("HTTP " + res.status))}</div>`;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit candidate";
+        return;
       }
-    });
+      clearFormState(job.jobId);
+      const score = body.score;
+      const slot = document.getElementById("result-slot");
+      slot.innerHTML = `
+        <div class="success">
+          <strong>Candidate submitted.</strong> We'll review and circle back within ~5 business days.
+          ${score ? `<div style="margin-top:6px; color:#1a1a1a;">
+            Score: Hard ${score.hardChecked}/${score.hardTotal} · Fit ${score.fitChecked}/${score.fitTotal} · Bonus ${score.bonusChecked}/${score.bonusTotal} · Anti ${score.antiChecked}/${score.antiTotal}
+          </div>` : ""}
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button class="btn" id="another-btn">Submit another for this role</button>
+            <a href="#/" class="btn">Back to all roles</a>
+          </div>
+        </div>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("another-btn").addEventListener("click", () => render());
+      form.style.display = "none";
+    } catch (err) {
+      errSlot.innerHTML = `<div class="error-msg">Network error: ${escapeHtml(err.message || String(err))}</div>`;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit candidate";
+    }
   });
+}
 
-  // Reset button
-  document.querySelectorAll('[data-reset]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const roleId = btn.getAttribute('data-reset');
-      if (!confirm('Clear all checkboxes and candidate fields for this role?')) return;
-      const role = document.getElementById(roleId);
-      role.querySelectorAll('.traits input[type=checkbox]').forEach(cb => {
-        cb.checked = false;
-        delete state[cb.dataset.key];
-      });
-      role.querySelectorAll('input[data-cand]').forEach(inp => {
-        inp.value = '';
-        delete state['cand:' + inp.dataset.cand + ':' + inp.dataset.field];
-      });
-      saveState(state);
-      updateProgress(roleId);
-    });
+function readForm(form) {
+  const fd = new FormData(form);
+  const out = {};
+  for (const [k, v] of fd.entries()) out[k] = v;
+  const checklist = {};
+  form.querySelectorAll('input[type=checkbox][data-cid]').forEach(cb => {
+    checklist[cb.dataset.cid] = cb.checked;
   });
+  out.checklist = checklist;
+  return out;
+}
+
+function updateCounts(form, job) {
+  let totalChecked = 0;
+  job.recruiterBoard.checklist.groups.forEach(g => {
+    const checked = g.items.filter(i =>
+      form.querySelector(`input[data-cid="${CSS.escape(i.id)}"]`)?.checked
+    ).length;
+    const counter = form.querySelector(`[data-count="${g.kind}"]`);
+    if (counter) counter.textContent = `${checked} / ${g.items.length}`;
+    totalChecked += checked;
+  });
+  const tot = document.getElementById("progress-checked");
+  if (tot) tot.textContent = String(totalChecked);
+}
+
+function render() {
+  const main = document.getElementById("main");
+  if (FETCH_ERROR) {
+    main.innerHTML = `<div class="state error">Could not load roles: ${escapeHtml(FETCH_ERROR)}<br><small>API: <code>${escapeHtml(LIST_URL)}</code></small></div>`;
+    return;
+  }
+  if (!JOBS) {
+    main.innerHTML = `<div class="state">Loading open roles…</div>`;
+    return;
+  }
+  const hash = window.location.hash || "";
+  const m = hash.match(/^#\/role\/(.+)$/);
+  if (m) {
+    const jobId = decodeURIComponent(m[1]);
+    const job = JOBS.find(j => j.jobId === jobId);
+    if (!job) {
+      main.innerHTML = `<a href="#/" class="back-link">← All roles</a><div class="state error">Role <code>${escapeHtml(jobId)}</code> not active.</div>`;
+      return;
+    }
+    main.innerHTML = renderRole(job);
+    wireRolePage(job);
+  } else {
+    main.innerHTML = renderLanding();
+  }
+  window.scrollTo({ top: 0 });
+}
+
+window.addEventListener("hashchange", render);
+fetchJobs();
 </script>
 
 </body>
